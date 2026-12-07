@@ -166,7 +166,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
             </div>
             <span>現在</span>
           </div>
-          <div class="foot">陪它走過 60 天。</div>
+          <div class="foot" id="foot">今天是第一天。</div>
         </div>
       </div>
     </div>
@@ -202,6 +202,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
     $('unit').textContent = w >= th(1000) ? '片葉子' : '份養分';
     $('stage').textContent = stageName(w);
     $('season').textContent = ['春天','夏天','秋天','冬天'][Math.floor((r.days % 20) / 5)];
+    $('foot').textContent = r.days === 0 ? '今天是第一天。' : '陪它走過 ' + r.days + ' 天。';
     const f = Math.min(1, Math.max(0, shown / WORDS)), span = track.clientWidth - 14;
     $('fill').style.width = (span * f) + 'px'; $('knob').style.left = (span * f) + 'px';
     track.setAttribute('aria-valuenow', w);
