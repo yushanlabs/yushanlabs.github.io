@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>單字樹：不是影片，是一棵會長大的樹</title>
+<meta name="description" content="背一個字，長一片葉子。App 裡的樹會長大，春夏秋冬、白天晚上都會變，小動物還會動。Claude 寫咒語和程式，Grok 畫水彩。">
+<meta property="og:title" content="這不是影片，是一棵會長大的樹">
+<meta property="og:description" content="背一個字，長一片葉子。Claude 寫咒語和程式，Grok 畫水彩，在 App 裡種出一棵會長大的樹。">
+<meta property="og:image" content="https://yushanlabs.github.io/tree/og.jpg">
+<meta property="og:url" content="https://yushanlabs.github.io/tree/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f2eb">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: 左邊是說明（標題、誰做了什麼、怎麼做到的），右邊是手機，裡面跑 App 真正的單字樹程式；窄螢幕時手機排在標題下面。 */
+:root {
+  --paper: #f7f2eb; --ink: #17334f; --muted: #4c5d6e; --gold: #8c610f; --line: #d9d1c3; --card: #fffdf9; --clay: #c2603f;
+  --display: "Hiragino Mincho ProN", "Noto Serif TC", "Songti TC", serif;
+  --body: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --paper: #0b142b; --ink: #f4efe0; --muted: #c2c6cf; --gold: #e9c063; --line: #26324f; --card: #111c38; --clay: #e79474; color-scheme: dark } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 44px 64px;
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: start; }
+.story { display: flex; flex-direction: column; gap: 26px; min-width: 0; padding-top: 20px; }
+.eyebrow { font-size: 13px; letter-spacing: .12em; color: var(--gold); font-weight: 700; }
+h1 { font-family: var(--display); font-weight: 900; font-size: clamp(36px, 5.4vw, 56px); line-height: 1.22; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0; }
+.lead { font-size: 17px; line-height: 1.9; color: var(--muted); margin: 0; max-width: 34em; }
+.rows { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.row b { font-family: var(--display); font-size: 19px; line-height: 1.5; }
+.row p { margin: 0; font-size: 15px; line-height: 1.85; }
+.row .c { color: var(--clay); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--muted); }
+.facts span b { font-family: var(--display); font-size: 24px; color: var(--ink); margin-right: 4px; font-variant-numeric: tabular-nums; }
+section.block { display: flex; flex-direction: column; gap: 14px; }
+
+.stage { display: flex; flex-direction: column; align-items: center; gap: 14px; justify-self: center; position: sticky; top: 24px; }
+.fit { width: 390px; height: 844px; position: relative; }
+.phone { width: 390px; height: 844px; position: absolute; left: 0; top: 0; transform-origin: top left;
+  border-radius: 54px; overflow: hidden; background: #f7f2eb url(app/wt_background.jpg) center bottom / cover;
+  box-shadow: 0 0 0 10px #1b1d22, 0 0 0 11px #3a3d44, 0 30px 60px -20px rgba(10, 20, 40, .45); }
+.phone iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.ui { position: absolute; left: 24px; right: 24px; top: 62px; display: flex; flex-direction: column; gap: 12px;
+  --t-ink: #17334f; --t-muted: rgba(23, 51, 79, .78); --t-gold: #8c610f; --t-halo: rgba(255, 255, 255, .7);
+  color: var(--t-ink); text-shadow: 0 0 5px var(--t-halo), 0 0 1px var(--t-halo); }
+.ui.night { --t-ink: #f5efe0; --t-muted: rgba(245, 239, 224, .78); --t-gold: #edc266; --t-halo: rgba(0, 0, 0, .55); }
+.nums { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.big { display: flex; align-items: baseline; gap: 6px; }
+.big strong { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.big span, .sub, .foot { color: var(--t-muted); }
+.big span { font-size: 15px; }
+.sub { font-size: 13px; margin-top: 6px; }
+.right { text-align: right; display: flex; flex-direction: column; gap: 6px; }
+.stagename { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--t-gold); }
+.season { font-size: 13px; color: var(--t-muted); }
+.bar { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--t-muted); }
+.track { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; }
+.track i { position: absolute; left: 7px; right: 7px; top: 21px; height: 1.5px; border-radius: 1px; background: var(--t-ink); opacity: .25; }
+.track em { position: absolute; left: 7px; top: 21px; height: 1.5px; border-radius: 1px; background: var(--t-ink); opacity: .8; }
+.track b { position: absolute; top: 15px; width: 14px; height: 14px; border-radius: 50%; background: var(--t-ink); }
+.track:focus-visible { outline: 2px solid var(--t-gold); outline-offset: 2px; border-radius: 6px; }
+.foot { font-size: 13px; }
+.controls { display: flex; gap: 10px; align-items: center; }
+button { font: 700 15px var(--display); color: var(--ink); background: var(--card); border: 1.5px solid var(--ink);
+  border-radius: 999px; min-height: 44px; padding: 0 22px; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.note { font-size: 12px; color: var(--muted); text-align: center; max-width: 390px; line-height: 1.7; margin: 0; }
+
+.app { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 18px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px; color: inherit; text-decoration: none; }
+.app img { width: 64px; height: 64px; border-radius: 15px; display: block; }
+.app b { font-family: var(--display); font-size: 19px; display: block; }
+.app p { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.app .get { font: 700 14px var(--body); color: var(--paper); background: var(--ink); border-radius: 999px; padding: 9px 16px; white-space: nowrap; }
+
+.terms { border-top: 1px solid var(--line); padding-top: 16px; }
+.terms p { margin: 0 0 6px; font-size: 13px; line-height: 1.8; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-block: 28px 48px; }
+  .story { display: contents; }
+  .head { order: 1; display: flex; flex-direction: column; gap: 18px; }
+  .stage { order: 2; position: static; }
+  .rest { order: 3; display: flex; flex-direction: column; gap: 26px; }
+  .app { grid-template-columns: 56px minmax(0, 1fr); }
+  .app img { width: 56px; height: 56px; }
+  .app .get { grid-column: 1 / -1; text-align: center; }
+}
+@media (min-width: 861px) { .head, .rest { display: flex; flex-direction: column; gap: 26px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="story">
+    <div class="head">
+      <div class="eyebrow">記憶曲線單字・單字樹</div>
+      <h1>這不是影片，<br>是一棵會長大的樹</h1>
+      <p class="lead">背一個字，長一片葉子。手機裡的畫面是 App 真正在跑的程式：樹的每一格都是現畫的，春夏秋冬、白天晚上都會變，小動物還會動。拖橫桿可以自己看它長大。</p>
+    </div>
+    <div class="rest">
+      <section class="block">
+        <h2>誰做了什麼</h2>
+        <div class="rows">
+          <div class="row"><b>我</b><p>決定要什麼樣的樹：繪本水彩的畫風、樹要一階一階真的長大、地上要有會動的小動物和花。每一張圖畫好都看過、挑過。</p></div>
+          <div class="row"><b class="c">Claude</b><p>寫每一張圖的咒語、寫工具把圖去背，再寫程式：照記住的字數換樹的階段，照學習天數換季節、天氣和日夜，安排小動物什麼時候出現。</p></div>
+          <div class="row"><b>Grok</b><p>照咒語畫水彩：同一棵樹從發芽到開花的每個階段和它的秋天、冬天版本，還有天空、小動物和一整片花草。</p></div>
+        </div>
+      </section>
+      <section class="block">
+        <h2>怎麼做到的</h2>
+        <div class="rows">
+          <div class="row"><b>畫風固定</b><p>AI 畫圖最怕每一張都不一樣。每一張咒語的開頭，都是同一段畫風描述。</p></div>
+          <div class="row"><b>同一棵樹</b><p>古樹先定稿，之後畫小樹、畫秋天冬天，每一張都附上它當參考。</p></div>
+          <div class="row"><b>十個階段</b><p>原本想每 50 個字畫一張，要 280 張，太多了。改成十個階段，中間由程式讓樹慢慢長大。</p></div>
+          <div class="row"><b>筆記交班</b><p>Claude 每次對話都會忘記之前的事，所以每個決定都寫進筆記，下一次先讀筆記再接著做。</p></div>
+        </div>
+        <div class="facts">
+          <span><b>100+</b>張水彩</span>
+          <span><b>10</b>個成長階段</span>
+          <span><b>4</b>個季節</span>
+        </div>
+      </section>
+      <a class="app" href="https://apps.apple.com/tw/app/id6821861109" target="_blank" rel="noopener">
+        <img src="icon-192.png" alt="">
+        <span><b>記憶曲線單字</b><p>英檢、學測、多益、托福、GRE 的單字，照記憶曲線安排複習。這棵樹就長在裡面。</p></span>
+        <span class="get">在 App Store 看看</span>
+      </a>
+      <footer class="terms">
+        <p>© 2026 Yushan Labs。本頁的插圖、程式與文字保留所有權利。</p>
+        <p>歡迎分享本頁連結。未經同意，請勿下載、轉載、修改或用於商業用途，也請勿用於訓練 AI 模型。</p>
+      </footer>
+    </div>
+  </div>
+
+  <section class="stage" aria-label="App 裡的單字樹，自動播放成長過程">
+    <div class="fit" id="fit">
+      <div class="phone" id="phone">
+        <iframe id="tree" src="app/wordtree.html" title="單字樹場景" tabindex="-1"></iframe>
+        <div class="ui" id="ui">
+          <div class="nums">
+            <div>
+              <div class="big"><strong id="n">0</strong><span id="unit">份養分</span></div>
+              <div class="sub">共 6,086 字</div>
+            </div>
+            <div class="right">
+              <div class="stagename" id="stage">種子</div>
+              <div class="season" id="season">春天</div>
+            </div>
+          </div>
+          <div class="bar">
+            <span>種子</span>
+            <div class="track" id="track" role="slider" tabindex="0" aria-label="看樹長大的過程" aria-valuemin="0" aria-valuemax="6086" aria-valuenow="0">
+              <i></i><em id="fill"></em><b id="knob"></b>
+            </div>
+            <span>現在</span>
+          </div>
+          <div class="foot">陪它走過 60 天。</div>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" id="play">暫停</button>
+      <button type="button" id="replay">從種子重播</button>
+    </div>
+    <p class="note">字數、天數是示範用的。第一次打開要載入圖片，樹會晚幾秒出現。</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  // 和 App 同一套規則（WordTreeStore.swift）
+  const TOTAL = 6086, WORDS = 6086, DAYS = 60, YEAR = 20, END_HOUR = 9.5;
+  const TODAY = Math.floor(Date.now() / 86400000);
+  const stages = [[0,'種子'],[50,'發芽'],[350,'幼苗'],[1000,'小樹苗'],[2000,'小樹'],[3000,'成樹'],[5000,'大樹'],[8000,'老樹'],[11000,'古樹'],[13100,'開花的古樹']];
+  const th = (b) => b === 0 ? 0 : Math.max(1, Math.round(b * TOTAL / 14000));
+  const stageName = (w) => { let n = '種子'; for (const s of stages) if (w >= th(s[0])) n = s[1]; return n; };
+  function replay(shown) {
+    if (shown >= WORDS - 0.5) return { days: DAYS, day: TODAY, hour: END_HOUR };
+    const span = Math.max(YEAR, DAYS), back = span * (1 - Math.max(0, shown) / WORDS);
+    let days = Math.round(DAYS - back); while (days < 0) days += YEAR;
+    let hour = (END_HOUR - 24 * back / (YEAR / 4)) % 24; if (hour < 0) hour += 24;
+    return { days, day: TODAY - Math.round(back), hour };
+  }
+  const $ = (id) => document.getElementById(id);
+  const frame = $('tree'), ui = $('ui'), track = $('track');
+  let shown = 0, sent = '';
+  function draw() {
+    const w = Math.round(shown), r = replay(shown);
+    $('n').textContent = w.toLocaleString('en-US');
+    $('unit').textContent = w >= th(1000) ? '片葉子' : '份養分';
+    $('stage').textContent = stageName(w);
+    $('season').textContent = ['春天','夏天','秋天','冬天'][Math.floor((r.days % 20) / 5)];
+    const f = Math.min(1, Math.max(0, shown / WORDS)), span = track.clientWidth - 14;
+    $('fill').style.width = (span * f) + 'px'; $('knob').style.left = (span * f) + 'px';
+    track.setAttribute('aria-valuenow', w);
+    ui.classList.toggle('night', r.hour < 6 || r.hour >= 17.5);
+    const msg = JSON.stringify({ words: w, total: TOTAL, played: r.days, day: r.day, hour: Math.round(r.hour * 100) / 100, marks: false });
+    if (msg !== sent && frame.contentWindow) { sent = msg; frame.contentWindow.postMessage({ wt: JSON.parse(msg) }, '*'); }
+  }
+  // 自動播放：停在種子一下，24 秒長到開花（四季、日夜跟著走三年），開花停 6 秒，再從頭。
+  const HOLD0 = 1500, GROW = 24000, HOLD1 = 6000, LOOP = HOLD0 + GROW + HOLD1;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !still, t0 = performance.now(), pausedAt = 0;
+  const ease = (t) => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (playing) { const e = (now - t0) % LOOP; shown = e < HOLD0 ? 0 : e < HOLD0 + GROW ? WORDS * ease((e - HOLD0) / GROW) : WORDS; }
+    draw();
+  }
+  if (still) shown = WORDS;
+  const playBtn = $('play');
+  function setPlaying(p) {
+    if (p && !playing) t0 = performance.now() - (pausedAt || 0);
+    if (!p && playing) pausedAt = (performance.now() - t0) % LOOP;
+    playing = p; playBtn.textContent = p ? '暫停' : '播放';
+  }
+  playBtn.addEventListener('click', () => setPlaying(!playing));
+  $('replay').addEventListener('click', () => { pausedAt = 0; t0 = performance.now(); playing = false; setPlaying(true); });
+  if (still) playBtn.textContent = '播放';
+  // 拖橫桿：和 App 一樣，自己拉就停下自動播放
+  function fromX(x) { const r = track.getBoundingClientRect(), s = r.width / track.clientWidth;
+    shown = WORDS * Math.min(1, Math.max(0, (x - r.left - 7 * s) / ((track.clientWidth - 14) * s))); }
+  track.addEventListener('pointerdown', (e) => { setPlaying(false); track.setPointerCapture(e.pointerId); fromX(e.clientX); });
+  track.addEventListener('pointermove', (e) => { if (track.hasPointerCapture(e.pointerId)) fromX(e.clientX); });
+  track.addEventListener('keydown', (e) => {
+    const step = WORDS / 20;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setPlaying(false); shown = Math.min(WORDS, shown + step); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setPlaying(false); shown = Math.max(0, shown - step); e.preventDefault(); }
+  });
+  // 窄螢幕把整支手機等比縮小
+  const fit = $('fit'), phone = $('phone');
+  function scale() {
+    const k = Math.min(1, (document.documentElement.clientWidth - 2 * 18 - 22) / 390);
+    phone.style.transform = k < 1 ? `scale(${k})` : '';
+    fit.style.width = 390 * k + 'px'; fit.style.height = 844 * k + 'px';
+  }
+  addEventListener('resize', scale); scale();
+  frame.addEventListener('load', () => { sent = ''; });
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; -webkit-user-select: none; -webkit-touch-callout: none; }
+#ext { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+#cv { position: absolute; left: 0; bottom: 0; width: 100%; display: block; }
+</style>
+</head>
+<body>
+<canvas id="ext" width="64" height="64"></canvas>
+<canvas id="cv" width="780" height="1120"></canvas>
+<script>
+window.onerror = function (m, src, l, c) { if (window.WT_DEBUG) document.body.insertAdjacentHTML('beforeend', '<pre style="position:absolute;top:90px;left:8px;right:8px;white-space:pre-wrap;font-size:11px;color:#c00;z-index:9">' + m + ' @' + l + ':' + c + '</pre>'); };
+</script>
+<script>window.WT_INIT={words:0,total:6086,played:0,marks:false,fps:30,cover:true,day:-1,hour:9.5};</script>
+<script>
+class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState() {} forceUpdate() {} }
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this._alive = true;
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this._still = still || !!(typeof window !== 'undefined' && window.WT_STATIC);
+    const loop = () => { if (!this._alive) return; this.frame(); if (!this._still) this._raf = requestAnimationFrame(loop); };
+    loop();
+  }
+  componentDidUpdate() { if (this._still) this.frame(); }
+  componentWillUnmount() { this._alive = false; if (this._raf) cancelAnimationFrame(this._raf); }
+  rng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  art() {
+    return {
+      tree1: 'wt_tree1.png', tree2: 'wt_tree2.png', tree3: 'wt_tree3.png',
+      tree4: 'wt_tree4.png', tree5: 'wt_tree5.png', tree6: 'wt_tree6.png',
+      tree7: 'wt_tree7.png', tree3b: 'wt_tree3b.png', tree8: 'wt_tree8.png',
+      tree7bare: 'wt_tree7bare.png',
+      // second batch of paintings (2026-11-30): weather skies, sunsets, sky phenomena, animation sheets
+      skyStorm: 'wt_skyStorm.jpg', skyOvercast: 'wt_skyOvercast.jpg', skyFog: 'wt_skyFog.jpg', skyFogLight: 'wt_skyFogLight.jpg', skyAfterRain: 'wt_skyAfterRain.jpg', skyWindy: 'wt_skyWindy.jpg', skySnow: 'wt_skySnow.jpg', skySunrise: 'wt_skySunrise.jpg', skySunsetHorizon: 'wt_skySunsetHorizon.jpg', skySunsetAlt: 'wt_skySunsetAlt.jpg', skyFiresky: 'wt_skyFiresky.jpg', skyNacreous: 'wt_skyNacreous.jpg', skyNoctilucent: 'wt_skyNoctilucent.jpg', skyMilkyWc: 'wt_skyMilkyWc.jpg', skyShinkaiDusk: 'wt_skyShinkaiDusk.jpg', curtainSheet: 'wt_curtainSheet.jpg', meteorSheet: 'wt_meteorSheet.jpg', noctilucent: 'wt_noctilucent.jpg', halo: 'wt_none.png', rays: 'wt_none.png', rainbow: 'wt_none.png', moonbow: 'wt_none.png', petals1: 'wt_petals1.png', petals2: 'wt_petals2.png', petals3: 'wt_petals3.png', lent1: 'wt_none.png', lent2: 'wt_none.png', lent3: 'wt_none.png', nacreSheet: 'wt_nacreSheet.png', whaleSheet: 'wt_none.png', lanternSheet: 'wt_none.png', deerSheet: 'wt_deerSheet.png', contrail: 'wt_none.png', tower1: 'wt_none.png', tower2: 'wt_none.png', tower3: 'wt_none.png', tower4: 'wt_none.png',
+      // other kinds of tree, one per exam: painted in the same frames as the first tree, age for age
+      cherry1: 'wt_none.png', cherry2: 'wt_none.png', cherry3: 'wt_none.png', cherry3b: 'wt_none.png', cherry4: 'wt_none.png', cherry5: 'wt_none.png', cherry6: 'wt_none.png', cherry7: 'wt_none.png', cherry8: 'wt_none.png', spruce1: 'wt_none.png', spruce2: 'wt_none.png', spruce3: 'wt_none.png', spruce3b: 'wt_none.png', spruce4: 'wt_none.png', spruce5: 'wt_none.png', spruce6: 'wt_none.png', spruce7: 'wt_none.png', spruce8: 'wt_none.png',
+      critters: 'wt_critters.png',   // rows: fox (4 frames), swallow (3), peacock butterfly (4), dragonfly (4); cells 128×128
+      growGround: 'wt_growGround.png', growTall: 'wt_growTall.png',   // plants painted at four stages of growth
+      auRibbon: 'wt_auRibbon.jpg', auCurtain: 'wt_auCurtain.jpg', auArc: 'wt_auArc.jpg', auCorona: 'wt_auCorona.jpg',
+      bluePerchLook: 'wt_bluePerchLook.png', bluePerchUp: 'wt_bluePerchUp.png', bflyBRest: 'wt_bflyBRest.png', bflyYRest: 'wt_bflyYRest.png', fawnLook: 'wt_fawnLook.png', fawnUp: 'wt_fawnUp.png', frogCroak: 'wt_frogCroak.png', frogJump: 'wt_frogJump.png', hedgehogBall: 'wt_hedgehogBall.png', hedgehogSniff: 'wt_hedgehogSniff.png', ladybugFly: 'wt_ladybugFly.png', mouseEat: 'wt_mouseEat.png', mouseLook: 'wt_mouseLook.png', owlBlink: 'wt_owlBlink.png', owlLook: 'wt_owlLook.png', rabbitGroom: 'wt_rabbitGroom.png', rabbitLook: 'wt_rabbitLook.png', rabbitUp: 'wt_rabbitUp.png', rabbitStand: 'wt_rabbitStand.png', sparrowLook: 'wt_sparrowLook.png', sparrowUp: 'wt_sparrowUp.png', sparrowPreen: 'wt_sparrowPreen.png', squirrelDig: 'wt_squirrelDig.png', squirrelLook: 'wt_squirrelLook.png',
+      flower6: 'wt_flower6.png', flower7: 'wt_flower7.png', flower8: 'wt_flower8.png', flower9: 'wt_flower9.png', flower10: 'wt_flower10.png', flower11: 'wt_flower11.png', flower12: 'wt_flower12.png', flower13: 'wt_flower13.png', flower14: 'wt_flower14.png',
+      sleepRabbit: 'wt_sleepRabbit.png', sleepFawn: 'wt_sleepFawn.png', sleepSquirrel: 'wt_sleepSquirrel.png', sleepSparrow: 'wt_sleepSparrow.png', rabbitEat: 'wt_rabbitEat.png', squirrelStand: 'wt_squirrelStand.png', sparrowPeck: 'wt_sparrowPeck.png', robin: 'wt_robin.png',
+      wprop0: 'wt_wprop0.png', wprop1: 'wt_wprop1.png', aprop0: 'wt_aprop0.png', aprop1: 'wt_aprop1.png', aprop2: 'wt_aprop2.png', skyRain: 'wt_skyRain.jpg',
+      tree3bare: 'wt_tree3bare.png', tree3bbare: 'wt_tree3bbare.png', tree4bare: 'wt_tree4bare.png',
+      tree5bare: 'wt_tree5bare.png', tree6bare: 'wt_tree6bare.png',
+      skyDusk: 'wt_skyDusk.jpg', skyNightWinter: 'wt_skyNightWinter.jpg',
+      tree2a: 'wt_tree2a.png', tree3a: 'wt_tree3a.png', tree3ba: 'wt_tree3ba.png',
+      tree4a: 'wt_tree4a.png', tree5a: 'wt_tree5a.png', tree6a: 'wt_tree6a.png',
+      tree7a: 'wt_tree7a.png',
+      tree3w: 'wt_tree3w.png', tree3bw: 'wt_tree3bw.png', tree4w: 'wt_tree4w.png',
+      tree5w: 'wt_tree5w.png', tree6w: 'wt_tree6w.png', tree7w: 'wt_tree7w.png',
+      skyNight: 'wt_skyNight.jpg', skyMilky: 'wt_skyMilky.jpg',
+      skyAutumn: 'wt_skyAutumn.jpg', skyWinter: 'wt_skyWinter.jpg',
+      cloud2: 'wt_cloud2.png', cloud3: 'wt_cloud3.png', cloud4: 'wt_cloud4.png',
+      background: 'wt_background.jpg', cloud1: 'wt_cloud1.png',
+      frog: 'wt_frog.png', mouse: 'wt_mouse.png', fawn: 'wt_fawn.png', owl: 'wt_owl.png',
+      prop0: 'wt_prop0.png', prop1: 'wt_prop1.png', prop2: 'wt_prop2.png',
+      prop3: 'wt_prop3.png', prop4: 'wt_prop4.png', prop5: 'wt_prop5.png',
+      flower0: 'wt_flower0.png', flower1: 'wt_flower1.png', flower2: 'wt_flower2.png',
+      flower3: 'wt_flower3.png', flower4: 'wt_flower4.png', flower5: 'wt_flower5.png',
+      rabbitHop: 'wt_rabbitHop.png', rabbitSit: 'wt_rabbitSit.png',
+      squirrelRun: 'wt_squirrelRun.png', squirrelSit: 'wt_squirrelSit.png',
+      hedgehog: 'wt_hedgehog.png', ladybug: 'wt_ladybug.png', snail: 'wt_snail.png',
+      sparrowPerch: 'wt_sparrowPerch.png', sparrowFly: 'wt_sparrowFly.png',
+      bluePerch: 'wt_bluePerch.png', blueFly: 'wt_blueFly.png',
+      bflyY: 'wt_bflyY.png', bflyB: 'wt_bflyB.png', bee: 'wt_bee.png'
+    };
+  }
+  img(name) {
+    if (!this._imgs) this._imgs = {};
+    if (!this._imgs[name]) {
+      const im = new Image();
+      im.onload = () => { im._ok = true; if (this._still) this.frame(); };
+      im.src = this.art()[name];
+      this._imgs[name] = im;
+    }
+    return this._imgs[name];
+  }
+  // how many words make the full tree (the app passes its real total); everything else is in 280ths of that
+  total() { const n = Number(this.props.total ?? 14000); return isFinite(n) && n > 0 ? n : 14000; }
+  // the season follows the real month (northern hemisphere): 0 spring, 1 summer, 2 autumn, 3 winter
+  season() {
+    const v = this.props.season;
+    const named = { spring: 0, summer: 1, autumn: 2, winter: 3 };
+    if (typeof v === 'number' && v >= 0 && v <= 3) return v;
+    if (typeof v === 'string' && named[v] !== undefined) return named[v];
+    const m = new Date().getMonth() + 1;
+    return m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3;
+  }
+  target() {
+    let words = Number(this.props.words ?? 3000);
+    if (!isFinite(words)) words = 3000;
+    return Math.max(0, Math.min(this.total(), words)) / this.total() * 280;
+  }
+  // ---- the tree: one picture per age; [name, left, right, top, bottom, trunk centre] as fractions of the picture
+  stages() {
+    return [['tree1', 0.305, 0.703, 0.352, 0.688, 0.508], ['tree2', 0.195, 0.832, 0.082, 0.922, 0.52], ['tree3', 0.41, 0.582, 0.531, 0.965, 0.504], ['tree3b', 0.395, 0.602, 0.492, 0.961, 0.504],
+      ['tree4', 0.27, 0.723, 0.453, 0.961, 0.5], ['tree5', 0.168, 0.828, 0.293, 0.961, 0.508], ['tree6', 0.094, 0.906, 0.156, 0.961, 0.508],
+      ['tree7', 0.027, 0.969, 0.027, 0.965, 0.504]];
+  }
+  treeHeight(s) {
+    const starts = [0, 7, 20, 40, 60, 100, 160, 220, 280], heights = [10, 46, 92, 122, 150, 212, 276, 326, 372];   // a new age always begins in a spring
+    let k = 0;
+    for (let i = 0; i < 8; i++) { if (s >= starts[i]) k = i; }
+    const f = Math.min(1, (s - starts[k]) / (starts[k + 1] - starts[k]));
+    return { k: k, H: heights[k] + (heights[k + 1] - heights[k]) * f, next: starts[k + 1] };
+  }
+  treeBox(k, H, season) {
+    const st = this.stages()[k], D = H / (st[4] - st[3]);
+    // The painted rise falls away to both sides, so a wide-rooted tree has to stand lower than a seedling,
+    // or the tips of its roots would hang in the air above the slope.
+    const spread = [0.04, 0.04, 0.04, 0.05, 0.12, 0.22, 0.33, 0.37][k] * D;
+    const base = Math.max(482, 464 + 0.00075 * spread * spread + 0.03 * D + 4);
+    // autumn uses the same trees with their leaves turned; winter uses the leafless, snowy pictures (their foot sits a little higher in the frame)
+    let name = st[0], bottom = st[4];
+    // every winter tree is that age's own leafless picture with snow added, so it stands exactly where the summer one does
+    if (season === 3 && k >= 2) name = st[0] + 'w';
+    else if (season === 2 && k >= 1) name = st[0] + 'a';
+    const left = 195 - st[5] * D, top = base - bottom * D;
+    return { name: name, base: base, left: left, top: top, D: D, x0: left + st[1] * D, x1: left + st[2] * D, y0: top + st[3] * D, y1: top + st[4] * D };
+  }
+  // ---- real growth inside one age: the wood comes first, the leaves catch up.
+  // With a leafless picture of the same tree, draw the bare trunk and branches, then let the foliage of the full picture
+  // open on it as thousands of tiny leaves, a few at first and more with every step, until the crown is full.
+  bareOf(name) { return { tree7: 'tree7bare', tree7a: 'tree7bare' }[name]; }
+  leafLayer(full, density) {
+    const key = Math.round(density * 250);
+    if (!this._leafCache) this._leafCache = {};
+    let slot = this._leafCache[full.src];
+    if (!slot) { slot = this._leafCache[full.src] = { cv: document.createElement('canvas'), key: -1 }; slot.cv.width = 800; slot.cv.height = 800; }
+    if (slot.key === key) return slot.cv;
+    if (!this._budList) {
+      const r = this.rng(11), cell = 7, list = [];
+      for (let y = 0; y < 800; y += cell) for (let x = 0; x < 800; x += cell) list.push([x + r() * cell, y + r() * cell, r(), 0.7 + r() * 0.7, r() * Math.PI, 0.45 + r() * 0.3]);
+      this._budList = list;
+    }
+    const o = slot.cv.getContext('2d');
+    o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1;
+    o.clearRect(0, 0, 800, 800);
+    o.fillStyle = '#000';
+    for (const b of this._budList) {
+      const k = (density - b[2] * 0.75) / 0.25;
+      if (k <= 0) continue;
+      // each mark is a small slanted dab, like one stroke of a leaf, not a round dot
+      const rr = 8.2 * Math.min(1, k) * b[3];
+      o.beginPath(); o.ellipse(b[0], b[1], rr, rr * b[5], b[4], 0, Math.PI * 2); o.fill();
+    }
+    o.globalCompositeOperation = 'source-in';
+    o.drawImage(full, 0, 0, 800, 800);
+    o.globalCompositeOperation = 'source-over';
+    slot.key = key;
+    return slot.cv;
+  }
+  // how full the leaves are, part-way through an age (0.28 when the new wood has just grown, 1 well before the next age)
+  leafDensity(k, s) {
+    const starts = [0, 7, 21, 36, 51, 96, 151, 216, 262];
+    const f = Math.max(0, Math.min(1, (s - starts[k]) / ((starts[k + 1] - starts[k]) * 0.8)));
+    return 0.28 + 0.72 * f * f * (3 - 2 * f);
+  }
+  paintTree(c, box, k, s, alpha) {
+    const full = this.img(box.name), bareName = this.bareOf(box.name);
+    if (!full._ok || alpha <= 0) return;
+    const d = bareName ? this.leafDensity(k, s) : 1;
+    const bare = bareName ? this.img(bareName) : null;
+    if (!bare || !bare._ok || d >= 0.999) { c.globalAlpha = alpha; c.drawImage(full, box.left, box.top, box.D, box.D); return; }
+    c.globalAlpha = alpha;
+    c.drawImage(bare, box.left, box.top, box.D, box.D);
+    c.drawImage(this.leafLayer(full, d), box.left, box.top, box.D, box.D);
+  }
+  // ---- one year in the life of the tree. yp is the place in the year, 0–20:
+  //   0–5  spring: the new wood is bare at first, leaves open a few at a time
+  //   5–10 summer: full and green
+  //  10–15 autumn: the leaves turn, then thin out as they fall
+  //  15–20 winter: bare branches with snow. The next spring the tree is a size bigger.
+  seasonTree(c, k, H, yp, lastYear, alpha) {
+    if (alpha <= 0) return;
+    const sm = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+    const box = this.treeBox(k, H), wbox = this.treeBox(k, H, 3), abox = this.treeBox(k, H, 2);
+    const full = this.img(box.name), aut = abox.name !== box.name ? this.img(abox.name) : full;
+    const win = wbox.name !== box.name ? this.img(wbox.name) : null;
+    const bare = win ? this.img(box.name + 'bare') : null, bbox = box;   // the same tree without its leaves: the wood under spring and autumn foliage
+    const put = (im, b, a) => { if (im && im._ok && a > 0.003) { c.globalAlpha = alpha * a; c.drawImage(im, b.left, b.top, b.D, b.D); } };
+    const leaves = (im, d, a) => { if (im && im._ok && a > 0.003) { c.globalAlpha = alpha * a; c.drawImage(this.leafLayer(im, d), box.left, box.top, box.D, box.D); } };
+    // ---- other kinds of tree (the "species" setting; each exam has its own)
+    const spc = this.props.species ?? 'oak', sfx = ['1', '2', '3', '3b', '4', '5', '6', '7'][k];
+    if (spc === 'spruce') {
+      // A spruce keeps its needles: the same tree all year. In winter it is frosted white, more on top than below.
+      const im = this.img('spruce' + sfx);
+      put(im, box, 1);
+      const frost = (this._ww || 0) * 0.6;
+      if (im._ok && frost > 0.003) {
+        if (!im._frost) { const o = document.createElement('canvas'); o.width = 400; o.height = 400; const oc = o.getContext('2d'); oc.drawImage(im, 0, 0, 400, 400);
+          oc.globalCompositeOperation = 'source-in'; const g = oc.createLinearGradient(0, 40, 0, 400); g.addColorStop(0, 'rgba(250,252,255,1)'); g.addColorStop(0.75, 'rgba(244,248,255,0.7)'); g.addColorStop(1, 'rgba(244,248,255,0.15)'); oc.fillStyle = g; oc.fillRect(0, 0, 400, 400); im._frost = o; }
+        put({ _ok: true }, box, 0); c.globalAlpha = alpha * frost; c.drawImage(im._frost, box.left, box.top, box.D, box.D);
+      }
+      return;
+    }
+    // A cherry is the first tree with one difference: in spring it does not come into leaf, it comes into blossom.
+    // The blossom opens on the bare wood a little at a time, stands full at the end of spring, and gives way to green leaves in early summer.
+    const cher = spc === 'cherry' ? this.img('cherry' + sfx) : null;
+    if (!bare) {   // the sprout and the seedling have no bare picture: they only turn colour
+      if (cher) { put(cher, box, 1); return; }
+      put(full, box, 1); put(aut, box, lastYear ? 0 : sm((yp - 10) / 2.5) - sm((yp - 19) / 1));
+      return;
+    }
+    if (lastYear || yp < 5) {
+      const d = 0.28 + 0.72 * sm(yp / 4.6);
+      const fol = cher || full;
+      if (d >= 0.999) { put(fol, box, 1); return; }
+      // as the leaves thicken, the snowy winter wood underneath gives way to the summer tree, so no snow shows through green leaves
+      const melt = sm((d - 0.45) / 0.45);
+      put(bare, bbox, 1); put(fol, box, melt); leaves(fol, d, 1);
+    } else if (yp < 10) { put(full, box, 1); if (cher) put(cher, box, 1 - sm((yp - 5) / 1.8)); }
+    else if (yp < 15) {
+      const turn = sm((yp - 10) / 2.4), d = 1 - 0.55 * sm((yp - 12.4) / 2.6);
+      if (d >= 0.999) { put(full, box, 1); put(aut, box, turn); return; }
+      put(bare, bbox, 1); leaves(aut, d, 1);
+    } else {
+      const snow = sm((yp - 15) / 1.5);
+      put(bare, bbox, 1); put(win, wbox, snow); leaves(aut, 0.45, 1 - snow);
+    }
+  }
+  // ---- fixed layout of the meadow (same every time)
+  layout() {
+    if (this._layout) return this._layout;
+    const r = this.rng(2026), flowers = [];
+    // flowers grow in loose drifts, not in a ruled line: seven clumps, four flowers each, never on top of the trunk
+    const clumps = [[44, 520], [108, 500], [150, 538], [262, 506], [318, 532], [352, 498], [232, 546]];
+    for (let k = 0; k < 28; k++) {
+      const c = clumps[(k * 3) % 7];
+      const x = c[0] + (r() - 0.5) * 58, y = c[1] + (r() - 0.5) * 26;
+      flowers.push({ k: k, x: Math.max(10, Math.min(380, x)), y: Math.max(486, Math.min(554, y)), kind: Math.floor(r() * 6), size: 0.78 + r() * 0.5, lean: (r() - 0.5) * 0.16, phase: r() * 6.28, tuft: r() });
+    }
+    const blades = [];
+    for (let i = 0; i < 320; i++) blades.push([6 + r() * 378, r(), 4 + r() * 9, (r() - 0.5) * 7, r()]);
+    const petals = [];
+    for (let i = 0; i < 46; i++) petals.push([r(), r(), 2 + r() * 2.4, r() * 6.28, 0.5 + r()]);
+    // little things in the grass (tuft, clover, mushrooms, fern, dandelion, stones): one more every few steps
+    const props = [];
+    const sizes = [20, 17, 11, 21, 19, 12];
+    for (let i = 0; i < 84; i++) {
+      const kind = [0, 1, 0, 4, 3, 1, 2, 0, 5, 4, 1, 3][i % 12];
+      let x = 8 + r() * 374;
+      const y = 476 + Math.pow(r(), 0.8) * 80;
+      if (y < 496 && Math.abs(x - 195) < 60) x += x < 195 ? -70 : 70;   // keep the foot of the tree clear
+      props.push({ at: Math.floor(i / 3) * 10 + [2, 4, 7][i % 3], kind: kind, x: x, y: y, size: sizes[kind] * (0.8 + r() * 0.45), flip: r() < 0.5 });
+    }
+    const stars = [];
+    for (let i = 0; i < 70; i++) stars.push([r() * 390, r() * 400, 0.5 + r() * 1.1, r() * 6.28]);
+    const flakes = [];
+    for (let i = 0; i < 260; i++) flakes.push([r(), r(), r() * 6.28, 0.5 + r(), 0.8 + r() * 1.5]);
+    const flies = [];
+    for (let i = 0; i < 14; i++) flies.push([20 + r() * 350, 430 + r() * 110, r() * 6.28, 0.4 + r() * 0.6]);
+    this._layout = { flowers: flowers, blades: blades, petals: petals, props: props, stars: stars, flies: flies, flakes: flakes };
+    return this._layout;
+  }
+  frame() {
+    const cv = this.cv;
+    if (!cv || !cv.getContext) return;
+    const now = (typeof window !== 'undefined' && typeof window.WT_TIME === 'number') ? window.WT_TIME : performance.now() / 1000;
+    const goal = this.target();
+    if (this._shown === undefined || this._still) this._shown = goal;
+    else {
+      const d = goal - this._shown;
+      this._shown = Math.abs(d) < 0.02 ? goal : this._shown + d * 0.12;
+    }
+    this.draw(cv.getContext('2d'), this._shown, now);
+  }
+  draw(c, s, t) {
+    const W = 390, H = 560, TAU = Math.PI * 2;
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+    const back = (v) => { v = clamp(v); const k = 1.7; return 1 + (k + 1) * Math.pow(v - 1, 3) + k * Math.pow(v - 1, 2); };
+    // Two clocks. The TREE grows with the words (s, in 280ths of the exam's word list).
+    // The MEADOW and the SEASONS move with the days the learner really studied (pl): 5 such days are a season, 20 a year.
+    // (played = -1: no record given, so the seasons follow the words, as in the earlier boards.)
+    const plProp = Number(this.props.played ?? -1), pl = plProp >= 0 ? plProp : s;
+    if (pl >= 1 && s < 1) s = 1;   // the seed always sprouts on the first day of study
+    const p = clamp(s / 280);
+    const hill = (x) => 464 + 0.00075 * (x - 195) * (x - 195);
+    // the camera pulls back as the tree grows: what was big beside the seedling is small under the old tree
+    const zoom = 1.2 - 0.62 * smooth(p * 1.05);
+    const L = this.layout();
+    // The tree keeps its own calendar, not the one outside: words are its time. Every 20 steps (a fourteenth of all the words)
+    // is one year: spring, summer, autumn, winter. So as the words add up, flowers come and go, leaves turn and fall,
+    // snow lies and melts, and each spring the tree is a little bigger. The last year stays spring, for the blossom.
+    // once the tree starts to blossom (the last stretch of words) the seasons hold at early summer for the finale
+    const lastYear = s >= 262, yr = Math.floor(pl / 20), yp = lastYear ? 5.2 : pl - yr * 20;
+    const ramp = (a, b, x) => smooth((x - a) / (b - a));
+    const aw = lastYear ? 0 : ramp(10, 12, yp) - ramp(15, 16.5, yp);
+    const ww = (lastYear ? 0 : ramp(15, 16.5, yp)) + (yr >= 1 ? 1 - ramp(0, 1.5, yp) : 0);
+    const winter = ww > 0.5, autumn = aw > 0.5;
+    // Weather belongs to the day of the visit, like the clouds. Outside winter about one day in eight it rains;
+    // in winter some days are clear and still, most have light snow, a few a heavy fall.
+    const wDay = (() => { const dP = Number(this.props.day ?? -1), nw = new Date(); return dP >= 0 ? dP : Math.floor(Date.UTC(nw.getFullYear(), nw.getMonth(), nw.getDate()) / 86400000); })();
+    const wr = this.rng(4000 + wDay * 11)(), wProp = this.props.weather ?? 'auto';
+    // The weather of the day. Besides rain: a thunderstorm now and then, the washed blue day after rain (with a rainbow),
+    // grey overcast days, fog, morning mist that lifts before noon, and windy days.
+    const wrY = this.rng(4000 + (wDay - 1) * 11)();
+    // time of day: the scene follows the clock on the learner's phone (or the "hour" tweak): dawn, day, dusk, night
+    let hr = Number(this.props.hour ?? -1);
+    if (!isFinite(hr) || hr < 0) { const d = new Date(); hr = d.getHours() + d.getMinutes() / 60; }
+    let wx = winter ? 'winter' : (wProp !== 'auto' && wProp !== 'snow' && wProp !== 'blizzard') ? wProp : s < 2 ? 'clear'
+      : wr < 0.03 ? 'storm' : wr < 0.125 ? 'rain' : wrY < 0.125 ? 'after' : wr < 0.2 ? 'overcast' : wr < 0.235 ? 'fog' : wr < 0.29 ? 'mist' : wr < 0.37 ? 'windy' : 'clear';
+    // A rainy day does not rain all day (2026-12-01): the rain falls for 3 to 6 hours somewhere between 6:00 and 21:00;
+    // before it the sky is grey and heavy, after it washed and clear.
+    if (wProp === 'auto' && (wx === 'rain' || wx === 'storm')) {
+      const rr = this.rng(7000 + wDay * 13), from = 6 + rr() * 12, until = Math.min(from + 3 + rr() * 3, 21);
+      if (hr < from) wx = 'overcast'; else if (hr >= until) wx = 'after';
+    }
+    const rain = wx === 'rain' || wx === 'storm' ? 1 : 0, storm = wx === 'storm';
+    const sp = this.props.special ?? 'auto';
+    const snowfall = !winter ? 0 : wProp === 'blizzard' ? 1 : wProp === 'snow' ? 0.4 : wProp === 'clear' ? 0 : (wr < 0.35 ? 0 : wr < 0.8 ? 0.4 : 1);
+    const dawn = 0, dusk = 0;
+    // Day and night follow the real clock at the moment of the visit: open it in the evening and the tree stands under the stars.
+    // (Every visit is meant to be remembered, hour and weather included, and played back later as the tree's diary.)
+    const nProp = Number(this.props.night ?? -1);
+    const night = nProp >= 0 ? clamp(nProp) : (hr < 12 ? 1 - smooth((hr - 5) / 0.9) : smooth((hr - 18.8) / 1));
+    // between day and night the sky glows: sunset in the evening, the same colours before sunrise
+    const hump = (x, a, b, c2, d2) => x <= a || x >= d2 ? 0 : x < b ? smooth((x - a) / (b - a)) : x <= c2 ? 1 : 1 - smooth((x - c2) / (d2 - c2));
+    const glow = nProp >= 0 ? 0 : Math.max(hump(hr, 17.2, 18.3, 18.9, 19.9), hump(hr, 4.6, 5.2, 5.8, 6.8));
+    // the sun crosses from the left (6:00) to the right (18:00); at night the moon makes the same journey
+    const dayU = clamp((hr - 6) / 12), nightU = clamp(((hr + 6) % 24) / 12);
+    const sunU = 0.06 + 0.88 * (night > 0.5 ? nightU : dayU);
+    const sunHigh = 118 - 46 * Math.max(0, Math.cos((s / 20) * Math.PI * 2 - Math.PI * 0.75));
+    const sunX = 36 + sunU * 318, sunY = 178 - Math.sin(sunU * Math.PI) * sunHigh;
+    const plan = String(this.props.plan ?? '').split(',').filter((v) => v !== '').map(Number);
+    const soft = (x, y, r, rgb, a, sx, sy) => {
+      c.save(); c.translate(x, y); c.scale(sx || 1, sy || 1);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+      c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); c.restore();
+    };
+    const sprite = (name, x, y, w, o) => {
+      const im = this.img(name);
+      if (!im._ok) return 0;
+      const h = w * im.naturalHeight / im.naturalWidth;
+      c.save(); c.translate(x, y);
+      if (o && o.rot) c.rotate(o.rot);
+      c.scale((o && o.flip ? -1 : 1) * (o && o.sx !== undefined ? o.sx : 1), o && o.sy !== undefined ? o.sy : 1);
+      c.globalAlpha = o && o.a !== undefined ? o.a : 1;
+      const bend = o && o.bend, tail = o && o.tail;
+      const bendOn = bend && Math.abs(bend.a) >= 0.004, tailOn = tail && Math.abs(tail.a) >= 0.004;
+      if (!bendOn && !tailOn) c.drawImage(im, -w / 2, -h, w, h);
+      else {
+        // The picture is drawn in three parts. The middle (the body) stays put. The head end, left of the neck, and the tail end,
+        // right of the rump, are each bent a little in slices, so the animal turns its head or flicks its tail. All pictures face left.
+        const nx = bendOn ? -w / 2 + bend.x * w : -w / 2, tx = tailOn ? -w / 2 + tail.x * w : w / 2, N = 7;
+        c.save(); c.beginPath(); c.rect(nx - 0.4, -h - 3, tx - nx + 0.8, h + 6); c.clip(); c.drawImage(im, -w / 2, -h, w, h); c.restore();
+        if (bendOn) {
+          const py = -h + bend.y * h, sw = (nx + w / 2) / N;
+          for (let i = 0; i < N; i++) {
+            const ang = bend.a * Math.pow(1 - (i + 0.5) / N, 0.8);
+            c.save(); c.translate(nx, py); c.rotate(ang); c.translate(-nx, -py);
+            c.beginPath(); c.rect(-w / 2 + i * sw - 0.5, -h - 8, sw + 1, h + 16); c.clip();
+            c.drawImage(im, -w / 2, -h, w, h); c.restore();
+          }
+        }
+        if (tailOn) {
+          const py = -h + tail.y * h, sw = (w / 2 - tx) / N;
+          for (let i = 0; i < N; i++) {
+            const ang = tail.a * Math.pow((i + 0.5) / N, 0.8);
+            c.save(); c.translate(tx, py); c.rotate(ang); c.translate(-tx, -py);
+            c.beginPath(); c.rect(tx + i * sw - 0.5, -h - 8, sw + 1, h + 16); c.clip();
+            c.drawImage(im, -w / 2, -h, w, h); c.restore();
+          }
+        }
+      }
+      c.restore();
+      return h;
+    };
+    // Each animal has several painted poses. It holds one for a few seconds, then is found in another: looking round, lifting its head,
+    // washing its face. Changing between real drawings reads as life in a way that bending one picture never did.
+    //   [picture, height relative to the first pose, how often]
+    const POSES = {
+      rabbitSit: [['rabbitSit', 1, 3], ['rabbitLook', 1, 2.2], ['rabbitUp', 1.02, 2], ['rabbitGroom', 0.97, 1.2], ['rabbitStand', 1.3, 0.7], ['rabbitEat', 0.72, 1.6]],
+      squirrelSit: [['squirrelSit', 1, 3], ['squirrelLook', 1, 2.2], ['squirrelDig', 0.72, 1.2], ['squirrelStand', 1.12, 1]],
+      fawn: [['fawn', 1, 3], ['fawnUp', 1.08, 2], ['fawnLook', 1.1, 1.5]],
+      hedgehog: [['hedgehog', 1, 3], ['hedgehogSniff', 1, 2], ['hedgehogBall', 0.9, 0.5]],
+      mouse: [['mouse', 1, 2], ['mouseLook', 0.9, 1.5], ['mouseEat', 1, 2]],
+      frog: [['frog', 1, 3], ['frogCroak', 1, 2]],
+      sparrowPeck: [['sparrowPeck', 1, 2.5], ['sparrowPerch', 1.1, 1.5], ['sparrowLook', 1.12, 1]],
+      sparrowPerch: [['sparrowPerch', 1, 3], ['sparrowLook', 1.02, 2], ['sparrowUp', 0.98, 1.5], ['sparrowPreen', 0.95, 1]],
+      bluePerch: [['bluePerch', 1, 3], ['bluePerchLook', 1, 2], ['bluePerchUp', 1, 1.5]],
+      owl: [['owl', 1, 3], ['owlLook', 1, 1.6], ['owlBlink', 1, 1.2]],
+      ladybug: [['ladybug', 1, 6], ['ladybugFly', 1.25, 1]] };
+    // which pose now, and how far into a change (0..1 = cross-fading from the previous one)
+    const poseOf = (key, seed, hold) => {
+      const set = POSES[key];
+      if (!set) return null;
+      const u = t / hold + hash(seed * 1.7), k = Math.floor(u), f = (u - k) * hold;
+      const pick = (n) => { let r = hash(n * 13.7 + seed * 3.1) * set.reduce((m, q) => m + q[2], 0); for (const q of set) { r -= q[2]; if (r <= 0) return q; } return set[0]; };
+      return { now: pick(k), before: pick(k - 1), mix: clamp(f / 0.22), base: set[0][0] };
+    };
+    // draw a pose so the animal keeps its size: every pose is scaled to the height of the first one
+    const drawPose = (key, pose, x, y, w, o) => {
+      const base = this.img(pose ? pose.base : key);
+      if (!base._ok) return;
+      const baseH = w * base.naturalHeight / base.naturalWidth;
+      const one = (q, al) => {
+        const im = this.img(q[0]);
+        if (!im._ok || al <= 0.003) return;
+        sprite(q[0], x, y, baseH * q[1] * im.naturalWidth / im.naturalHeight, Object.assign({}, o, { a: (o.a === undefined ? 1 : o.a) * al }));
+      };
+      if (!pose) { sprite(key, x, y, w, o); return; }
+      if (pose.mix < 1 && pose.before[0] !== pose.now[0]) one(pose.before, 1 - pose.mix);
+      one(pose.now, pose.before[0] === pose.now[0] ? 1 : pose.mix);
+    };
+    // a head does not sway like a pendulum: it holds still, then looks somewhere else in a quick small movement
+    const frac = (v) => v - Math.floor(v);
+    const hash = (n) => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453);
+    const glance = (rate, seed, quick) => {
+      const u = t * rate + seed, k = Math.floor(u), f = u - k, e = smooth(f / (quick || 0.18));
+      return ((hash(k) - 0.5) + ((hash(k + 1) - 0.5) - (hash(k) - 0.5)) * e) * 2;
+    };
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    c.lineCap = 'round';
+
+    // ---- what this particular day and night hold. Most days nothing special; the rare things stay rare.
+    const px = (fx) => -22.5 + fx * 435, py = (fy) => -4 + fy * 580;   // a place in a 3:4 painting → on the page
+    const skyClip = (pad) => { c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, hill(W) + pad); for (let x = W - 10; x >= 0; x -= 10) c.lineTo(x, hill(x) + pad); c.closePath(); c.clip(); };
+    // only the sky and far hills of a painting are used; the meadow keeps its own season
+    const skyPic = (name, a) => { const im = this.img(name); if (!im._ok || a <= 0.003) return; c.save(); skyClip(1); c.globalAlpha = Math.min(1, a); c.drawImage(im, -22.5, -4, 435, 580); c.restore(); c.globalAlpha = 1; };
+    const lunS = (((wDay - 10962.6) / 29.530588) % 1 + 1) % 1, litS = (1 - Math.cos(lunS * TAU)) / 2, doyS = ((wDay % 365.25) + 365.25) % 365.25;
+    const auto = sp === 'auto', eve = hr >= 12, fair = wx === 'clear' || wx === 'after' || wx === 'windy' || (winter && snowfall === 0);
+    // every evening has its own sunset, every morning its own sunrise
+    const dk = hash(wDay * 6.1 + (eve ? 0 : 3.3));
+    let duskPic = 'skyDusk', duskTint = '255,176,120', paintedSun = null;
+    if (!eve) { if (dk < 0.6) { duskPic = 'skySunrise'; paintedSun = [0.31, 0.775]; duskTint = '255,200,156'; } else if (dk < 0.8) { duskPic = 'skySunsetAlt'; duskTint = '236,176,200'; } }
+    else if (dk < 0.3) { /* the first sunset painting */ }
+    else if (dk < 0.5) { duskPic = 'skySunsetHorizon'; paintedSun = [0.70, 0.76]; duskTint = '255,150,104'; }
+    else if (dk < 0.68) { duskPic = 'skySunsetAlt'; duskTint = '236,176,200'; }
+    else if (dk < 0.84) { duskPic = 'skyFiresky'; paintedSun = [0.41, 0.82]; duskTint = '255,160,110'; }
+    else { duskPic = 'skyShinkaiDusk'; paintedSun = [0.37, 0.79]; }
+    // mother-of-pearl clouds: winter twilight only, and seldom
+    const nacre = sp === 'nacreous' || (auto && winter && snowfall === 0 && hash(wDay * 4.9) < 0.12);
+    if (nacre) { duskPic = 'skyNacreous'; paintedSun = [0.37, 0.80]; duskTint = '255,170,120'; }
+    // night-shining clouds: summer, in the deep twilight after sunset
+    const nocti = sp === 'noctilucent' || (auto && !winter && fair && yp >= 5 && yp < 10 && eve && hash(wDay * 3.1) < 0.1);
+    if (nocti) { duskPic = 'skyNoctilucent'; paintedSun = null; duskTint = '176,166,224'; }
+    const rays = false;   // taken out 2026-11-30: not good enough to keep (see NOTES)
+    const mwShows = hash(wDay * 1.7) < 0.34 && litS < 0.7;
+    const mwPaint = sp === 'milkyway' || (auto && mwShows && hash(wDay * 5.9) < 0.3);   // some of the Milky Way nights are the big violet one
+    const haloOn = false;   // taken out 2026-11-30: not good enough to keep (see NOTES)
+    const bowOn = false, moonbowOn = false;   // rainbow taken out too (2026-11-30): it looked pasted on   // taken out 2026-11-30: no bow of any kind at night
+    const lanternOn = false;   // taken out 2026-11-30: not good enough to keep (see NOTES)
+    const whaleOn = false;   // taken out 2026-11-30: not good enough to keep (see NOTES)
+    const deerOn = sp === 'deer' || (auto && !rain && wx !== 'fog' && s >= 40 && hash(wDay * 9.7) < 0.03);   // the white stag: about three days in a hundred
+    const lentOn = false;   // taken out 2026-11-30: not good enough to keep (see NOTES)
+    const towerOn = false;   // taken out 2026-11-30: its blue shadows do not sit in these pale skies, and at sunset it stood in front of the sun
+    const contrailOn = false;   // taken out 2026-11-30: not good enough to keep (see NOTES)
+    const petalsOn = sp === 'petals' || (auto && !winter && !rain && s >= 20 && yp >= 1 && yp < 5 && (wx === 'windy' || hash(wDay * 9.3) < 0.25));
+    const fogA = (wx === 'fog' ? (hr < 11 ? 1 : 0.72) : wx === 'mist' ? 1 - smooth((hr - 9) / 3) : 0) * (1 - night * 0.5);
+    // lightning: in a storm the sky flickers white for a moment every few seconds
+    const flash = (() => { if (!storm) return 0; const fk = Math.floor(t / 7), ff = t - fk * 7, st = 1 + hash(fk * 1.9 + wDay) * 4.5; if (hash(fk * 3.7 + wDay) > 0.75 || ff < st || ff > st + 0.55) return 0; const u = (ff - st) / 0.55; return u < 0.12 ? 1 : u < 0.26 ? 0.2 : u < 0.4 ? 0.85 : Math.max(0, 1 - (u - 0.4) / 0.6); })();
+
+    // 1. paper
+    c.fillStyle = '#f7f3ea'; c.fillRect(0, 0, W, H);
+
+    // 2. the painted world: at first only a pale hint on the paper, then the sky, the hills and the meadow soak in
+    const bg = this.img('background'), bgA = this.img('skyAutumn'), bgW = this.img('skyWinter');
+    const aW = 0.14 + 0.86 * smooth(Math.max(p, pl / 60) * 2.6);
+    if (bg._ok) {
+      c.globalAlpha = aW;
+      c.drawImage(bg, -22.5, -4, 435, 580);   // 3:4 picture, cropped a little at the sides; the crest of the rise lands at y ≈ 463
+      c.globalAlpha = 1;
+    }
+    // the ground shows sooner than the sky, so the seed is planted in earth and not on blank paper
+    if (bg._ok && aW < 0.62) {
+      c.save();
+      c.beginPath(); c.moveTo(0, hill(0) + 2);
+      for (let x = 10; x <= W; x += 10) c.lineTo(x, hill(x) + 2);
+      c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.clip();
+      c.globalAlpha = (0.62 - aW) / (1 - aW);
+      c.drawImage(bg, -22.5, -4, 435, 580);
+      c.restore();
+    }
+    const aG = Math.max(aW, 0.62);
+    if (bgA._ok && aw > 0.003) { c.globalAlpha = aw * aG; c.drawImage(bgA, -22.5, -4, 435, 580); }
+    if (bgW._ok && ww > 0.003) { c.globalAlpha = ww * aG; c.drawImage(bgW, -22.5, -4, 435, 580); }
+    const bgN = this.img('skyNight');
+    if (bgN._ok && night > 0.003) { c.globalAlpha = night; c.drawImage(bgN, -22.5, -4, 435, 580); }   // the night is always fully painted, even on a young tree's pale page
+    const bgNW = this.img('skyNightWinter'), bgD = this.img(duskPic);
+    if (bgNW._ok && night * ww > 0.003) { c.globalAlpha = night * ww; c.drawImage(bgNW, -22.5, -4, 435, 580); }
+    // The painted Milky Way is kept as light only (the starry sky subtracted from it), so it can turn with the sky:
+    // through the night it wheels slowly round, and it stands differently at different times of the year.
+    // Clearest on moonless nights, fading as the moon fills.
+    const bgM = this.img('skyMilky');
+    if (bgM._ok && night > 0.003 && !rain) {
+      const lun0 = (((wDay - 10962.6) / 29.530588) % 1 + 1) % 1, lit0 = (1 - Math.cos(lun0 * TAU)) / 2;
+      const hn = ((hr - 18 + 24) % 24) / 12, doy = ((wDay % 365.25) + 365.25) % 365.25;
+      const ang = -0.6 + 1.2 * clamp(hn) + 0.35 * Math.sin(doy / 365.25 * TAU);
+      c.save();
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, hill(W) - 6);
+      for (let x = W - 10; x >= 0; x -= 10) c.lineTo(x, hill(x) - 6);
+      c.closePath(); c.clip();
+      c.globalCompositeOperation = 'lighter';
+      // Not every night: about one night in three, and only when the moon is not too bright. On those nights its strength varies too,
+      // from a faint veil to the full river of light. The other nights are just stars.
+      const luck = hash(wDay * 1.7), shows = luck < 0.34 && lit0 < 0.7 && !mwPaint;
+      c.globalAlpha = !shows ? 0 : night * night * night * (1 - glow) * clamp((0.35 + 0.65 * hash(wDay * 3.9)) * (1 - 0.8 * lit0) * 1.25);
+      c.translate(195, 430); c.rotate(ang); c.scale(1.3, 1.3); c.translate(-195, -430);
+      c.drawImage(bgM, -22.5, -4, 435, 580);
+      c.restore();
+      c.globalCompositeOperation = 'source-over';
+    }
+    if (mwPaint && !rain) skyPic('skyMilkyWc', night * night * (1 - glow));
+    // Northern lights: a rare night. They are painted on black and added to the sky as light.
+    // Which forms appear, where, how strong — all belong to that night; and through the night they drift, swell and fade
+    // slowly, the way a real display breathes. Never the same twice.
+    {
+      const aProp = this.props.aurora ?? 'auto';
+      const lucky = hash(wDay * 5.3) < (winter ? 0.13 : 0.05);          // a few nights a year, more of them in winter
+      const pickAuto = ['ribbon', 'arc', 'both', 'arc', 'ribbon', 'both', 'ribbon', 'arc', 'both', 'corona', 'corona', 'curtain'][Math.floor(hash(wDay * 8.9) * 12)];
+      const kind = aProp === 'auto' ? (lucky ? pickAuto : 'none') : aProp;
+      if (kind !== 'none' && night > 0.003 && !rain) {
+        const dark = night * night * (1 - glow);
+        // a slow swell over minutes, and a quicker faint shimmer
+        const swell = (ph) => 0.72 + 0.28 * Math.sin(t * 0.045 + ph + hash(wDay * 2.1) * 6.28);
+        const layer = (name, x, y, w, h, al, ph, flip) => {
+          const im = this.img(name);
+          if (!im._ok) return;
+          const dx = Math.sin(t * 0.021 + ph) * 16, a2 = al * dark * swell(ph);
+          c.save();
+          if (flip) { c.translate(W, 0); c.scale(-1, 1); }
+          // two slightly offset copies that trade brightness: the rays seem to ripple sideways
+          const rip = 0.5 + 0.5 * Math.sin(t * 0.33 + ph * 3);
+          c.globalAlpha = a2 * (0.55 + 0.45 * rip); c.drawImage(im, x + dx, y, w, h);
+          c.globalAlpha = a2 * (0.45 * (1 - rip) + 0.1); c.drawImage(im, x + dx + 7, y - 2, w, h * 1.03);
+          c.restore();
+        };
+        const fl = hash(wDay * 6.7) < 0.5, sh = (hash(wDay * 4.3) - 0.5) * 50, hi = (hash(wDay * 7.7) - 0.5) * 36;
+        c.save();
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, hill(W) - 4);
+        for (let x = W - 10; x >= 0; x -= 10) c.lineTo(x, hill(x) - 4);
+        c.closePath(); c.clip();
+        c.globalCompositeOperation = 'lighter';
+        if (kind === 'ribbon' || kind === 'both') layer('auRibbon', -40 + sh, -10 + hi, 470, 600, 0.85, 0.3, fl);
+        if (kind === 'arc' || kind === 'both') layer('auArc', -60 - sh, -120 + hi * 0.5, 510, 640, kind === 'both' ? 0.6 : 0.9, 2.1, !fl);
+        if (kind === 'curtain') {
+          // the tall folded curtain is spread wide and hung high, so it reads as drapery across the sky rather than one shape; a quiet arc beneath it
+          // the new curtain is four paintings of the same folds, a moment apart: they melt into one another, so the folds really ripple
+          const cs = this.img('curtainSheet');
+          if (cs._ok) {
+            const ff = (t * 0.9) % 4, f0 = Math.floor(ff), f1 = (f0 + 1) % 4, m = smooth(ff - f0), a2 = 0.75 * dark * swell(1.2), dx = Math.sin(t * 0.021 + 1.2) * 14 + sh;
+            c.save(); if (fl) { c.translate(W, 0); c.scale(-1, 1); }
+            c.globalAlpha = a2 * (1 - m); c.drawImage(cs, (f0 % 2) * 432, Math.floor(f0 / 2) * 576, 432, 576, -150 + dx, -70 + hi, 690, 600);
+            c.globalAlpha = a2 * m; c.drawImage(cs, (f1 % 2) * 432, Math.floor(f1 / 2) * 576, 432, 576, -150 + dx, -70 + hi, 690, 600);
+            c.restore();
+          }
+          layer('auArc', -60 - sh, -90, 510, 640, 0.5, 2.1, !fl);
+        }
+        if (kind === 'corona') {
+          // the corona is overhead: its centre is placed above the top of the picture, so only the rays streaming down are seen
+          layer('auCorona', -265 + sh, -560 + hi, 920, 1000, 0.85, 0.8, fl);
+          layer('auArc', -60 - sh, -90, 510, 640, 0.4, 2.1, !fl);
+        }
+        c.restore();
+        c.globalCompositeOperation = 'source-over';
+        // the snow, or the grass, picks up a breath of green
+        soft(195, 500, 230, '120,255,170', 0.05 * dark * swell(0.3), 1.4, 0.4);
+      }
+    }
+    if (bgD._ok && glow > 0.003) {
+      // only the sky and the far hills come from the sunset picture; the ground keeps its season and is warmed by the light
+      c.save();
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, hill(W) + 1);
+      for (let x = W - 10; x >= 0; x -= 10) c.lineTo(x, hill(x) + 1);
+      c.closePath(); c.clip();
+      c.globalAlpha = glow; c.drawImage(bgD, -22.5, -4, 435, 580);
+      // the reddest evening paintings are far more saturated than the rest of the book: a thin wash of pale cream brings them back to watercolour
+      c.globalAlpha = 1; c.fillStyle = 'rgba(255,238,220,' + (duskPic === 'skySunsetHorizon' || duskPic === 'skyFiresky' ? 0.2 : 0.07) * glow + ')'; c.fillRect(0, 0, W, 480);
+      c.restore();
+      c.globalAlpha = 1; c.globalCompositeOperation = 'multiply';
+      c.fillStyle = 'rgba(' + duskTint + ',' + 0.6 * glow * (1 - night * 0.7) + ')';
+      c.beginPath(); c.moveTo(0, hill(0) + 1);
+      for (let x = 10; x <= W; x += 10) c.lineTo(x, hill(x) + 1);
+      c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+      c.globalCompositeOperation = 'source-over';
+    }
+    if (glow > 0.003 && !rain) {
+      if (rays && paintedSun) {   // shafts of light fanning up from the sun on the horizon
+        const im = this.img('rays');
+        if (im._ok) { c.save(); skyClip(0); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.2 * glow * (1 - night * 0.6) * (0.8 + 0.2 * Math.sin(t * 0.11)); c.drawImage(im, px(paintedSun[0]) - 0.47 * 500, py(paintedSun[1]) - 0.965 * 527, 500, 527); c.restore(); c.globalCompositeOperation = 'source-over'; }
+      }
+      if (nocti) {   // thin silver-blue veils, lit from below the horizon; strongest when the sky is nearly dark
+        const im = this.img('noctilucent');
+        if (im._ok) { c.save(); skyClip(-4); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.85 * glow * (0.45 + 0.55 * night); c.drawImage(im, -22.5 + Math.sin(t * 0.02) * 8, 10, 435, 580); c.restore(); c.globalCompositeOperation = 'source-over'; }
+      }
+      if (nacre) {   // a few lens-shaped clouds whose colours slide slowly over them
+        const im = this.img('nacreSheet');
+        if (im._ok) {
+          c.save(); skyClip(0);
+          const ff = (t * 0.7) % 3, f0 = Math.floor(ff), f1 = (f0 + 1) % 3, m = smooth(ff - f0);
+          for (let i = 0; i < 5; i++) {
+            const band = Math.floor(hash(i * 1.9 + wDay) * 4), w2 = 120 + hash(i * 2.3 + wDay) * 130, h2 = w2 * 47 / 392;
+            const x = hash(i * 4.1 + wDay) * (W - w2 * 0.5) - w2 * 0.25 + Math.sin(t * 0.03 + i) * 5, y = 46 + i * 54 + hash(i * 6.7 + wDay) * 26;
+            c.globalAlpha = glow * 0.92; c.drawImage(im, 0, f0 * 195 + band * 48.5 + 1, 392, 47, x, y, w2, h2);
+            c.globalAlpha = glow * 0.92 * m; c.drawImage(im, 0, f1 * 195 + band * 48.5 + 1, 392, 47, x, y, w2, h2);
+          }
+          c.restore();
+        }
+      }
+    }
+    c.globalAlpha = 1;
+    // the sun: a soft glow where the clock puts it
+    const bgR = this.img('skyRain');
+    if (rain > 0 && bgR._ok) {
+      // the painted overcast sky; in autumn only its sky is used so the ground keeps the season's colour
+      c.save();
+      if (aw > 0.3) { c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, hill(W) + 1); for (let x = W - 10; x >= 0; x -= 10) c.lineTo(x, hill(x) + 1); c.closePath(); c.clip(); }
+      c.globalAlpha = (1 - night * 0.75) * aG; c.drawImage(bgR, -22.5, -4, 435, 580);
+      c.restore(); c.globalAlpha = 1;
+    }
+    {
+      const dayA = (1 - night) * aG;
+      if (storm) {   // the storm sky is the rain sky gone dark; the painting with the lightning in it only shows during a flash
+        c.save(); skyClip(1); c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(84,92,124,' + 0.55 * (1 - night * 0.6) + ')'; c.fillRect(0, 0, W, 500); c.restore(); c.globalCompositeOperation = 'source-over';
+        skyPic('skyStorm', flash * aG);
+      }
+      if (wx === 'overcast') skyPic('skyOvercast', dayA);
+      if (wx === 'fog') skyPic('skyFog', dayA);
+      if (wx === 'mist') skyPic('skyFogLight', dayA * clamp(fogA * 1.4));
+      if (wx === 'after') skyPic('skyAfterRain', dayA * (1 - glow * 0.9));
+      if (wx === 'windy') skyPic('skyWindy', dayA * (1 - glow * 0.9));
+      if (snowfall > 0) skyPic('skySnow', dayA * (snowfall >= 1 ? 1 : 0.7) * (1 - glow * 0.7));
+      // after the rain: a rainbow by day; by night, if the moon is bright enough, the pale bow it makes
+      // The painted bow has crisp, even bands — true of a sticker, not of a rainbow. So it is softened first (kept as a small blurred copy)
+      // and thinned towards the top: what shows is mostly the foot of the bow rising from behind the hills, melting into the sky higher up.
+      const bow = (name, a, dx) => { const im = this.img(name); if (!im._ok || a <= 0.003) return;
+        if (!im._soft) { const o = document.createElement('canvas'); o.width = 216; o.height = Math.round(216 * im.naturalHeight / im.naturalWidth); const oc = o.getContext('2d'); oc.imageSmoothingQuality = 'high'; oc.drawImage(im, 0, 0, o.width, o.height);
+          oc.globalCompositeOperation = 'destination-in'; const g = oc.createLinearGradient(0, 0, 0, o.height); g.addColorStop(0, 'rgba(0,0,0,0.28)'); g.addColorStop(0.45, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,1)'); oc.fillStyle = g; oc.fillRect(0, 0, o.width, o.height); im._soft = o; }
+        const hh = 520 * im.naturalHeight / im.naturalWidth; c.save(); skyClip(-3); c.imageSmoothingQuality = 'high'; c.globalAlpha = a; c.drawImage(im._soft, -65 + dx, 474 - hh, 520, hh); c.restore(); c.globalAlpha = 1; };
+      // A rainbow needs the sun low and behind you: so only in the morning or the late afternoon, never at midday,
+      // and it stands in the half of the sky away from the sun (sun in the east → bow to the west).
+      const lowSun = Math.max(hump(hr, 6.3, 7, 9, 10), hump(hr, 14.8, 15.6, 17.2, 17.9)), away = sunU < 0.5 ? 120 : -120;
+      if (bowOn) bow('rainbow', 0.62 * lowSun * (1 - night) * (1 - glow) * aG * (0.85 + 0.15 * Math.sin(t * 0.07)), away);
+      if (moonbowOn) bow('moonbow', 0.5 * night * (1 - glow) * litS, away);
+    }
+    if ((rain > 0 && (!bgR._ok || night > 0.3)) || snowfall > 0.9) {
+      // a grey veil and a low bank of cloud: for heavy snow, and for rain at night (the overcast picture is a daytime one)
+      const veil = rain > 0 ? (bgR._ok ? 0.3 : 0.62) : 0.3;
+      c.globalCompositeOperation = 'multiply';
+      const gv = c.createLinearGradient(0, 0, 0, 470);
+      gv.addColorStop(0, 'rgba(120,134,156,' + veil + ')'); gv.addColorStop(1, 'rgba(176,186,196,' + veil * 0.7 + ')');
+      c.fillStyle = gv; c.fillRect(0, 0, W, 480);
+      c.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 7; i++) soft(((i * 73 + t * 2.4) % 520) - 60, 30 + (i % 3) * 34, 90, '214,220,228', 0.5 * (1 - night * 0.6), 1.9, 0.5);
+    }
+    // One sun only. When the evening or morning picture has a sun painted in it, the clock's own sun slides over to that painted one
+    // as the colour comes up and is gone well before the picture is fully there — never two suns in the sky.
+    const toPainted = paintedSun ? smooth(glow * 2.2) : 0;
+    const sgx = paintedSun ? sunX + (px(paintedSun[0]) - sunX) * toPainted : sunX, sgy = paintedSun ? sunY + (py(paintedSun[1]) - sunY) * toPainted : sunY;
+    const sunShow = (1 - night) * (1 - rain) * (1 - snowfall * 0.7) * (wx === 'overcast' ? 0.1 : wx === 'fog' ? 0.4 : 1) * (paintedSun ? clamp(1 - glow * 2.2) : 1);
+    soft(sgx, sgy, 150, '255,236,176', 0.6 * aW * sunShow);
+    soft(sgx, sgy, 60, '255,246,206', 0.7 * aW * sunShow);
+    soft(sgx, sgy, 22, '255,252,236', 1 * aW * sunShow);
+    if (haloOn && sunShow > 0.003) {   // ice crystals high up: a ring round the sun with a bright spot on either side
+      const im = this.img('halo');
+      if (im._ok) { c.save(); skyClip(0); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.3 * sunShow * aW * (1 - glow); c.drawImage(im, sunX - 84, sunY - 0.503 * 128.3, 168, 128.3); c.restore(); c.globalCompositeOperation = 'source-over'; }
+    }
+    if (contrailOn && night < 0.3) {   // far overhead an aeroplane draws its line, and the line slowly fades
+      const im = this.img('contrail');
+      if (im._ok) {
+        const f = t % 95, u = clamp(f / 34), fade = 1 - clamp((f - 46) / 34), w2 = 240, h2 = w2 * 208 / 572, fl = hash(wDay * 5.1) < 0.5;
+        const x0 = 30 + hash(wDay * 6.3) * 110, y0 = 44 + hash(wDay * 7.9) * 100;
+        c.save(); skyClip(0); c.translate(x0 + (fl ? w2 : 0), y0); if (fl) c.scale(-1, 1);
+        c.beginPath(); c.rect(0, 0, w2 * (0.02 + 0.96 * u), h2); c.clip();
+        c.globalAlpha = 0.85 * (1 - night) * fade * aW * (1 - rain); c.drawImage(im, 0, 0, w2, h2);
+        c.restore(); c.globalAlpha = 1;
+      }
+    }
+    if (night > 0.003 && !rain) {
+      // The night sky of the visit. The moon is in its real phase for that date (new moon to full and back in 29.53 days).
+      // On dark, moonless nights the Milky Way shows strongly; near full moon it fades. Stars twinkle, and now and then one falls.
+      const lun = (((wDay - 10962.6) / 29.530588) % 1 + 1) % 1, lit = (1 - Math.cos(lun * TAU)) / 2;   // 2000-01-06 was a new moon
+      const mw = (0.35 + 0.65 * hash(wDay * 1.7)) * (1 - 0.75 * lit) * night;
+      c.globalCompositeOperation = 'lighter';
+      // (the code-drawn Milky Way was removed: it did not look good. A painted one, skyMilky, will fade in here by `mw`.)
+      for (const q of L.stars) {   // twinkling
+        const tw = Math.max(0, Math.sin(t * (0.8 + q[2]) + q[3]));
+        soft(q[0], q[1] * 0.95, 1.2 + q[2] * 1.1, '255,250,230', 0.75 * tw * tw * night);
+      }
+      // shooting stars: mostly rare, but a few nights a year are meteor nights
+      const shower = hash(wDay * 2.3) < 0.08, gap = shower ? 2.4 : 9;
+      const mk = Math.floor(t / gap), mf = (t / gap - mk) * gap;
+      if (mf < 0.9 && hash(mk * 5.7 + wDay) < (shower ? 0.85 : 0.5)) {
+        const x0 = 60 + hash(mk * 1.3 + wDay) * 300, y0 = 20 + hash(mk * 2.9 + wDay) * 200, dir = hash(mk * 4.1) < 0.5 ? -1 : 1;
+        const len = 60 + hash(mk * 6.3) * 70, f = mf / 0.9, hx = x0 + dir * len * f, hy = y0 + len * 0.55 * f;
+        const tail = Math.min(1, f * 3) * 46, g = c.createLinearGradient(hx, hy, hx - dir * tail, hy - tail * 0.55);
+        g.addColorStop(0, 'rgba(255,255,245,' + 0.95 * (1 - f * f) * night + ')'); g.addColorStop(1, 'rgba(255,255,245,0)');
+        c.strokeStyle = g; c.lineWidth = 1.3; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx - dir * tail, hy - tail * 0.55); c.stroke();
+        soft(hx, hy, 5, '255,255,240', 0.8 * (1 - f * f) * night);
+      }
+      // on meteor nights, now and then, the big painted fireballs
+      if (false) {   // the big painted fireballs: taken out 2026-11-30
+        const gap2 = sp === 'meteor' ? 6 : 21, k2 = Math.floor(t / gap2), f2 = t - k2 * gap2, im = this.img('meteorSheet');
+        if (im._ok && f2 < 0.72 && (sp === 'meteor' || hash(k2 * 7.7 + wDay) < 0.6)) {
+          const fr = Math.min(3, Math.floor(f2 / 0.16));
+          c.save(); if (hash(k2 * 2.1) < 0.5) { c.translate(W, 0); c.scale(-1, 1); }
+          c.globalAlpha = night * Math.min(1, (0.72 - f2) / 0.2);
+          c.drawImage(im, (fr % 2) * 432, Math.floor(fr / 2) * 576, 432, 576, 30 + (hash(k2 * 3.3) - 0.5) * 120, -10 + (hash(k2 * 4.4) - 0.5) * 60, 330, 440);
+          c.restore();
+        }
+      }
+      c.globalCompositeOperation = 'source-over';
+      // the moon
+      const R = 13;
+      soft(sunX, sunY, 110, '170,190,255', 0.32 * night * (0.15 + 0.85 * lit));
+      soft(sunX, sunY, 40, '230,236,255', 0.5 * night * lit);
+      // Only the lit part of the moon is drawn. (A disc for the unlit part showed up as a grey ball beside the crescent, or as a dark hole.)
+      // At new moon there is simply no moon in the sky.
+      if (lit > 0.015) {
+        // The moon is painted on its own small sheet first: the whole disc with its soft grey seas, then the unlit side is
+        // wiped away with a soft-edged shadow. That leaves a gently feathered terminator instead of a hard cut line.
+        const k = Math.cos(lun * TAU), S2 = 96, m = this._moon || (this._moon = document.createElement('canvas'));
+        if (m.width !== S2) { m.width = S2; m.height = S2; }
+        const o = m.getContext('2d'), Rm = 34;
+        o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, S2, S2);
+        o.translate(S2 / 2, S2 / 2);
+        const disc = o.createRadialGradient(0, 0, Rm - 2.5, 0, 0, Rm);
+        disc.addColorStop(0, 'rgba(252,248,226,1)'); disc.addColorStop(1, 'rgba(252,248,226,0)');
+        o.fillStyle = disc; o.beginPath(); o.arc(0, 0, Rm, 0, TAU); o.fill();
+        o.globalCompositeOperation = 'source-atop';
+        for (const sp of [[-10, -8, 18, 0.4], [10, 10, 13, 0.3], [8, -15, 9, 0.25]]) {
+          const g2 = o.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], sp[2]);
+          g2.addColorStop(0, 'rgba(206,200,176,' + sp[3] + ')'); g2.addColorStop(1, 'rgba(206,200,176,0)');
+          o.fillStyle = g2; o.fillRect(-S2 / 2, -S2 / 2, S2, S2);
+        }
+        // wipe the unlit side: a blurred shape (left half, plus or minus the terminator ellipse)
+        o.globalCompositeOperation = 'destination-out';
+        o.shadowColor = '#000'; o.shadowBlur = 5; o.shadowOffsetX = 1000;   // only the soft shadow lands on the sheet
+        o.beginPath();
+        o.arc(-1000, 0, Rm + 8, Math.PI / 2, Math.PI * 1.5, false);                      // far (unlit) half, generously
+        o.ellipse(-1000, 0, Math.max(0.01, Rm * Math.abs(k)), Rm + 8, 0, Math.PI * 1.5, Math.PI / 2, k < 0);   // terminator: bulges into the lit side for a crescent, away from it for a gibbous moon
+        o.closePath(); o.fillStyle = '#000'; o.fill();
+        o.shadowColor = 'transparent'; o.shadowBlur = 0; o.shadowOffsetX = 0;
+        o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over';
+        c.save(); c.translate(sunX, sunY); c.rotate(-0.35);
+        if (lun > 0.5) c.scale(-1, 1);   // waning: lit on the left
+        c.globalAlpha = night; c.drawImage(m, -R * S2 / (2 * Rm), -R * S2 / (2 * Rm), R * S2 / Rm, R * S2 / Rm);
+        c.restore(); c.globalAlpha = 1;
+      }
+      // sky lanterns: let go somewhere behind the hills, they climb slowly, swaying, their flames flickering; the far ones are small and slow
+      if (lanternOn) {
+        const im = this.img('lanternSheet');
+        if (im._ok) {
+          c.save(); skyClip(-2);
+          for (let i = 0; i < 16; i++) {
+            const d = hash(i * 3.1 + wDay * 0.7), size = 8 + d * 19, v = 3.5 + d * 6.5, span = 540 + size * 2;
+            const yy = 486 - ((t * v + hash(i * 5.3 + wDay) * span) % span);
+            const xx = 24 + hash(i * 7.7 + wDay * 1.3) * 340 + Math.sin(t * 0.22 + i * 1.7) * (5 + d * 6) + (486 - yy) * 0.1 * (hash(i * 1.7) - 0.35);
+            const a = night * clamp((476 - yy) / 36) * clamp((yy + 30) / 130) * (0.7 + 0.3 * d);
+            if (a <= 0.003) continue;
+            soft(xx, yy + size * 0.25, size * 1.5, '255,170,70', 0.2 * a);
+            c.globalAlpha = a; c.drawImage(im, (Math.floor(t * 2.6 + i * 1.3) % 3) * 96, (i % 4) * 110, 96, 110, xx - size / 2, yy - size * 0.6, size, size * 110 / 96);
+          }
+          c.restore(); c.globalAlpha = 1;
+        }
+      }
+      // once in a great while: a whale, swimming slowly across the stars
+      if (whaleOn) {
+        const im = this.img('whaleSheet'), u = (t % 80) / 58;
+        if (im._ok && u < 1) {
+          const w2 = 190, x = W + 20 - u * (W + w2 + 40), y = 96 + Math.sin(u * TAU) * 16 + Math.sin(t * 0.6) * 3;
+          const ff = (t * 1.6) % 4, f0 = Math.floor(ff), f1 = (f0 + 1) % 4, m = smooth(ff - f0);
+          c.save(); skyClip(-2);
+          c.globalAlpha = 0.9 * night; c.drawImage(im, 0, f0 * 240, 480, 240, x, y, w2, w2 / 2);
+          c.globalAlpha = 0.9 * night * m; c.drawImage(im, 0, f1 * 240, 480, 240, x, y, w2, w2 / 2);
+          c.restore(); c.globalAlpha = 1;
+        }
+      }
+    }
+    // from here on everything is painted on its own sheet, so that at night the tree, the meadow things and the animals
+    // can be darkened together without touching the sky
+    const main = c, sheet = night > 0.003 || glow > 0.003;
+    if (sheet) {
+      if (!this._fg) { this._fg = document.createElement('canvas'); this._fg.width = 780; this._fg.height = 1120; }
+      c = this._fg.getContext('2d');
+      c.setTransform(2, 0, 0, 2, 0, 0);
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.lineCap = 'round';
+      c.clearRect(0, 0, W, H);
+    }
+    // clouds: painted ones, drifting slowly; which clouds, where and how big changes from day to day
+    {
+      // the weather belongs to the day of the visit: some days the sky is perfectly clear, some days one cloud, some days several
+      const dProp = Number(this.props.day ?? -1), now = new Date();
+      const dayNo = dProp >= 0 ? dProp : Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      const cr = this.rng(1000 + dayNo * 7), sky = cr();
+      const kinds = [['cloud1', 1], ['cloud2', 0.85], ['cloud3', 1.15], ['cloud4', 0.5]];
+      // White day clouds only belong in a day sky. After dark they were grey lumps on the stars, so the night sky is left clear;
+      // under rain, storm, overcast and fog the sky is already all cloud, so none are added; in morning mist they come as it lifts.
+      const cloudShow = Math.pow(1 - night, 5) * clamp(1 - glow * 1.8) * (wx === 'clear' || (winter && snowfall === 0) ? 1 : 0);   // and not at sunrise or sunset: against a red sky a white cloud is a grey cut-out, and the evening paintings bring their own clouds   // the little puffy clouds belong to fine days only
+      const nCloud = cloudShow < 0.02 ? 0 : sky < 0.3 ? 0 : sky < 0.55 ? 1 : sky < 0.8 ? 2 : sky < 0.93 ? 3 : 4;
+      // summer: a towering thunderhead stands far off on the horizon and hardly seems to move
+      if (towerOn) {
+        const im = this.img('tower' + (1 + Math.floor(hash(wDay * 2.7) * 4)));
+        if (im._ok) {
+          const w2 = 130 + hash(wDay * 3.7) * 90, h2 = w2 * im.naturalHeight / im.naturalWidth, left = hash(wDay * 4.3) < 0.5, x = (left ? 10 + hash(wDay * 6.9) * 50 : W - 60 - hash(wDay * 6.9) * 50) - w2 / 2 + Math.sin(t * 0.01) * 8;
+          // its foot is lost in the haze over the far hills: the lower part of the painting is thinned away to nothing
+          if (!im._soft) { const o = document.createElement('canvas'); o.width = im.naturalWidth; o.height = im.naturalHeight; const oc = o.getContext('2d'); oc.drawImage(im, 0, 0);
+            oc.globalCompositeOperation = 'destination-out'; const g = oc.createLinearGradient(0, o.height * 0.62, 0, o.height); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.85, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,1)'); oc.fillStyle = g; oc.fillRect(0, o.height * 0.62, o.width, o.height * 0.38); im._soft = o; }
+          c.save(); skyClip(-2); c.globalAlpha = 0.95 * aW; c.translate(x + w2 / 2, 0); if (hash(wDay * 5.7) < 0.5) c.scale(-1, 1);
+          c.drawImage(im._soft, -w2 / 2, 474 - h2, w2, h2); c.restore(); c.globalAlpha = 1;
+        }
+      }
+      // a lens cloud: smooth, and it stays exactly where it is while the other clouds pass
+      if (lentOn) {
+        const im = this.img(hash(wDay * 8.9) < 0.25 ? 'lent1' : 'lent3');
+        if (im._ok) { const w2 = 140 + hash(wDay * 2.2) * 70, h2 = w2 * im.naturalHeight / im.naturalWidth, x = 20 + hash(wDay * 3.4) * (W - w2 - 40), y = 250 + hash(wDay * 4.6) * 90; c.globalAlpha = 0.92 * aW; c.drawImage(im, x, y - h2 / 2, w2 * (1 + 0.012 * Math.sin(t * 0.2)), h2); c.globalAlpha = 1; }
+      }
+      for (let i = 0; i < nCloud; i++) {
+        const kind = kinds[Math.floor(cr() * 4)], cloud = this.img(kind[0]);
+        const size = 90 + cr() * 110, y = 34 + cr() * 250, speed = 3 + cr() * 4, start = cr(), flip = cr() < 0.5, al = 0.7 + cr() * 0.3, wind = 14 + cr() * 22;
+        if (!cloud._ok) continue;
+        const cw = size * kind[1], ch = cw * cloud.naturalHeight / cloud.naturalWidth;
+        // clouds drift with real seconds and are also carried along by every step of words, so no two visits look the same
+        const x = ((start * (W + cw) + t * speed * (wx === 'windy' ? 3.2 : 1)) % (W + cw * 2)) - cw;
+        c.save(); c.globalAlpha = al * aW * cloudShow; c.translate(x + cw / 2, y);
+        if (flip) c.scale(-1, 1);
+        c.drawImage(cloud, -cw / 2, 0, cw, ch);
+        c.restore();
+      }
+      // at sunrise and sunset the clouds are lit by that sky: they take its colour instead of staying white
+      if (sheet && glow > 0.003 && nCloud > 0) { c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 1; c.fillStyle = 'rgba(' + duskTint + ',' + 0.5 * glow + ')'; c.fillRect(0, 0, W, 470); c.fillStyle = 'rgba(120,70,110,' + 0.22 * glow + ')'; c.fillRect(0, 0, W, 470); c.globalCompositeOperation = 'source-over'; }
+    }
+    const nBlade = winter ? 0 : Math.min(L.blades.length, Math.floor(20 + s * 0.6));
+    for (let i = 0; i < nBlade; i++) {
+      const b = L.blades[i], x = b[0], y = hill(x) + 2 + b[1] * 92, d = (y - 466) / 94;
+      const h = b[2] * (0.5 + d) * (0.6 + 0.5 * zoom), lean = b[3] + (wx === 'windy' ? 3 + Math.sin(t * 3.1 + x * 0.06) * 3.2 : Math.sin(t * 1.4 + x * 0.05) * 1.2);
+      c.strokeStyle = autumn ? (b[4] < 0.5 ? 'rgba(150,112,46,' + 0.5 * aG + ')' : 'rgba(190,150,70,' + 0.55 * aG + ')') : (b[4] < 0.5 ? 'rgba(74,124,70,' + 0.5 * aG + ')' : 'rgba(132,160,78,' + 0.55 * aG + ')');
+      c.lineWidth = 0.7 + d * 0.6;
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - lean * 0.2, y - h * 0.6, x + lean, y - h); c.stroke();
+    }
+
+    // 4. the tree
+    this._ww = ww;
+    const th = this.treeHeight(s);
+    const boxA = this.treeBox(th.k, th.H);
+    const fade = th.k < 7 ? clamp(s - (th.next - 1)) : 0;   // during the last step before the next age the two pictures cross-fade
+    const treeW = boxA.x1 - boxA.x0;
+    // shadow on the grass, falling to the right
+    soft(195 + (0.5 - sunU) * 0.44 * treeW, boxA.base + 2, Math.max(8, treeW * 0.62), '44,84,58', 0.36 * clamp(s), 1, 0.13);
+    // a faint promise of the finished tree, fading as the real one catches up
+    const ghost = this.img((this.props.species ?? 'oak') === 'oak' ? 'tree7' : this.props.species + '7'), gb = this.treeBox(7, 372);
+    // the trees are cut-outs with real transparency and are painted solid, so clouds pass behind the crown, never through it
+    /* the faint outline of the finished tree: taken out 2026-11-30 */ if (false && ghost._ok && p < 0.98) { c.globalAlpha = 0.13 * (1 - p); c.drawImage(ghost, gb.left, gb.top, gb.D, gb.D); }
+    if (s < 1) {
+      // day one: a little mound of turned earth with the seed half buried in it
+      const a0 = 1 - clamp(s);
+      soft(195, boxA.base, 26, '120,84,56', 0.7 * a0, 1, 0.34);
+      soft(195, boxA.base - 1, 13, '92,62,42', 0.75 * a0, 1, 0.4);
+      c.globalAlpha = a0;
+      c.fillStyle = '#7a5238'; c.beginPath(); c.ellipse(196, boxA.base - 4, 5.2, 3.8, -0.5, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(92,62,42,0.9)'; c.beginPath(); c.ellipse(195, boxA.base + 0.5, 10, 3.2, 0, 0, TAU); c.fill();
+      c.globalAlpha = 1;
+    }
+    // the last 900 words: blossom spreads through the crown. The trunk stays the old tree's own; only the crown changes.
+    // (the blossom is the finale, so it comes whatever the season: it starts from the green summer tree)
+    const bloom = th.k === 7 ? smooth((s - 262) / 18) : 0;
+    const boxS = boxA;
+    const ia = this.img((this.props.species ?? 'oak') === 'oak' ? boxS.name : (this.props.species) + '7');
+    const spc = this.props.species ?? 'oak';
+    const i8 = this.img(spc === 'oak' ? 'tree8' : spc + '8');
+    if (ia._ok && bloom > 0 && i8._ok) {
+      if (!this._off) { this._off = document.createElement('canvas'); this._off.width = 800; this._off.height = 800; }
+      const o = this._off.getContext('2d');
+      o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1;
+      o.clearRect(0, 0, 800, 800);
+      const mk = o.createLinearGradient(0, 0, 0, 800);
+      mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(0.5, 'rgba(0,0,0,1)'); mk.addColorStop(0.66, 'rgba(0,0,0,0)');
+      o.fillStyle = mk; o.fillRect(0, 0, 800, 800);
+      o.globalCompositeOperation = 'source-in';
+      o.drawImage(i8, 0, 0, 800, 800);
+      o.globalCompositeOperation = 'destination-over';
+      o.drawImage(ia, 0, 0, 800, 800);
+      o.globalCompositeOperation = 'source-over';
+      if (bloom < 1) this.seasonTree(c, th.k, th.H, yp, lastYear, 1 - bloom);
+      c.globalAlpha = bloom; c.drawImage(this._off, boxS.left, boxS.top, boxS.D, boxS.D);
+    } else this.seasonTree(c, th.k, th.H, yp, lastYear, clamp(s) * (1 - fade));
+    if (fade > 0) this.seasonTree(c, th.k + 1, th.H, yp, lastYear, fade);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+
+    // grass growing up in front of the roots beds the trunk into the ground
+    const rootW = Math.max(14, treeW * (th.k >= 6 ? 0.82 : 0.4));
+    const nRoot = winter ? 0 : Math.round(8 + rootW / 7);
+    for (let i = 0; i < nRoot; i++) {
+      const u = (i + 0.5) / nRoot, x = 195 - rootW / 2 + u * rootW + Math.sin(i * 12.9) * 3, y = boxA.base + 2 + 0.00075 * (x - 195) * (x - 195) * 0.3 + Math.sin(i * 7.3) * 2.5;
+      const h = (5 + (i * 37 % 7)) * (0.7 + 0.5 * zoom), lean = Math.sin(i * 3.1) * 3 + Math.sin(t * 1.4 + x * 0.05) * 1.1;
+      c.strokeStyle = i % 2 ? 'rgba(84,132,72,' + 0.9 * clamp(s) + ')' : 'rgba(130,162,80,' + 0.9 * clamp(s) + ')';
+      c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - lean * 0.2, y - h * 0.6, x + lean, y - h); c.stroke();
+    }
+
+    // birds in the crown
+    const perch = [[45, 'sparrowPerch', 0.34, 0.3], [85, 'sparrowPerch', 0.68, 0.24], [165, 'bluePerch', 0.5, 0.1], [235, 'bluePerch', 0.8, 0.4], [255, 'sparrowPerch', 0.2, 0.44], [225, 'owl', 0.44, 0.47]];
+    // a spruce is a cone: its branches are short near the top and reach out lower down, so the birds sit closer in
+    const perchX = (q) => (this.props.species ?? 'oak') === 'spruce' ? 0.5 + (q[2] - 0.5) * 0.5 * Math.min(1, 0.1 + q[3] * 1.7) : q[2];
+    perch.forEach((q, i) => {
+      const a = clamp(s - q[0] + 1);
+      if (a <= 0) return;
+      // at night the sparrows sleep on their perch, fluffed up; the bluebirds have gone; only the owl is awake. In winter one sparrow's place is taken by a robin.
+      const asleepBird = night > 0.5 && q[1] !== 'owl';
+      if (asleepBird && q[1] !== 'sparrowPerch') return;
+      const birdPic = asleepBird ? 'sleepSparrow' : (winter && i === 1 ? 'robin' : q[1]);
+      // a perched bird keeps still and looks about in quick little turns of the head; now and then it shifts its feet
+      const shuffle = hash(Math.floor(t * 0.4 + i * 5.1)) > 0.72 ? -Math.abs(Math.sin(t * 9)) * 2.2 : 0;
+      const owl = q[1] === 'owl';
+      const bpose = asleepBird || birdPic === 'robin' ? null : poseOf(birdPic, 40 + i * 7 + wDay * 0.37, owl ? 5 : 2.2 + hash(i) * 1.6);
+      const bplain = !bpose || bpose.now[0] === bpose.base;
+      drawPose(birdPic, bpose, boxA.x0 + perchX(q) * treeW, boxA.y0 + q[3] * (boxA.y1 - boxA.y0) + (asleepBird ? 0 : shuffle), (owl ? 21 : 14) * zoom + 2.5,   /* birds shrink with the view like everything else: a sparrow is smaller than a squirrel, an owl bigger than a sparrow */
+        { a: a, flip: i % 2 === 1, sy: 1 + Math.sin(t * 2.3 + i) * 0.012,
+          tail: owl || asleepBird || !bplain ? null : { x: 0.72, y: 0.62, a: 0.2 * (hash(Math.floor(t * 0.8 + i * 2.3)) > 0.7 ? Math.sin(t * 11 + i) : 0) } });
+    });
+
+    // 5. everything standing on the grass, drawn back to front
+    const items = [];
+    const depth = (y) => 0.62 + 0.55 * clamp((y - 470) / 86);
+    this._hits = [];
+    // Flowers. Nobody plants them and no two seasons are alike: each spring, summer and autumn of each year
+    // seeds itself afresh — other kinds, other places, in loose drifts — and there are more of them as the years go by.
+    //   spring: tulips, daisies, bellflowers · summer: poppies, cosmos, lavender, daisies · autumn: cosmos, lavender, a few late poppies
+    const beds = [
+      { kinds: [6, 7, 8, 4, 3, 0, 6, 7, 8], grow: ['g0', 'g1', 'g2', 'g3', 't0', 't3', 'g0', 'g1'], sea: ['t0', 4, 6, 8, 3, 0], from: 0.6, grown: 4.6, wilt: 7.2, gone: 9.4 },        // daffodil, crocus, forget-me-not, tulip, bellflower, daisy
+      { kinds: [9, 10, 11, 2, 1, 5, 0, 9, 10], grow: ['g4', 'g5', 'g3', 't1', 't2', 't4', 't5', 't1', 't2'], sea: ['t1', 't2', 2, 9, 0], from: 4.4, grown: 8.2, wilt: 12.2, gone: 14.6 },   // cornflower, foxglove, sunflower, poppy, cosmos, lavender, daisy
+      { kinds: [12, 13, 14, 12, 13, 14, 1, 5], grow: ['g6', 't6', 't4', 't5', 'g6', 't6', 't4', 't5', 't6', 'g6', 'g7', 'g8'], sea: [12, 13, 14, 't6', 't1'], from: 9.4, grown: 12, wilt: 14.6, gone: 16.2 }];
+    // More than half of what comes up is painted at four stages of growth (rows of the two sheets):
+    //   low ones  g0 daisy · g1 forget-me-not · g2 lily of the valley · g3 wild strawberry · g4 clover · g5 dandelion · g6 fern · g7 fly agaric · g8 penny bun
+    //   tall ones t0 bellflower · t1 cosmos · t2 lavender · t3 dandelion · t4 foxtail · t5 wild oat · t6 silver grass
+    // Each starts on its own day and moves on one stage with every day of study: a few leaves, a bigger plant, the first flowers, full bloom.
+    // So on any day of a season some are just showing and others are nearly out, and tomorrow each of them is a little further on.    // aster, chrysanthemum, goldenrod, a little cosmos and lavender
+    const trunkHalf = Math.max(14, treeW * 0.2);
+    for (let bi = 0; bi < 3; bi++) {
+      const bed = beds[bi];
+      const fadeOut = lastYear ? 0 : ramp(bed.wilt, bed.gone, yp);
+      if (lastYear && bi === 2) continue;
+      if (yp < bed.from || fadeOut >= 1) continue;
+      const fr = this.rng(9000 + yr * 31 + bi * 7);
+      // A meadow is not evenly sprinkled. Each season of each year gets its own number of patches, some tight and some straggling,
+      // each mostly of one kind; a good many plants stand alone anywhere on the slope; whole stretches are left to the grass;
+      // and the plants themselves run from small to big. How many there are also swings from one season to the next.
+      // And now and then — about one season in four, from the second year on — the whole slope comes up in one kind: a sea of flowers.
+      const sea = fr() < 0.27 && yr >= 1 ? bed.sea[Math.floor(fr() * bed.sea.length)] : null;
+      const seaX = 70 + fr() * 250, seaW = 150 + fr() * 120;
+      const count = sea !== null ? 80 + Math.floor(fr() * 40) : Math.min(34, Math.round((bi === 1 ? 4 : 3) + yr * (bi === 1 ? 1.5 : 1.2) + fr() * fr() * 14));
+      const nDrift = 2 + Math.floor(fr() * 5), drifts = [];
+      for (let i = 0; i < nDrift; i++) drifts.push([14 + fr() * 362, 478 + fr() * 72, 22 + fr() * fr() * 110, bed.kinds[Math.floor(fr() * bed.kinds.length)], bed.grow[Math.floor(fr() * bed.grow.length)], 0.5 + fr()]);
+      const pickDrift = () => { let w = fr() * drifts.reduce((a, d) => a + d[5], 0); for (const d of drifts) { w -= d[5]; if (w <= 0) return d; } return drifts[0]; };
+      for (let k = 0; k < count; k++) {
+        const loose = fr() < (sea !== null ? 0.1 : 0.36), d = pickDrift(), inSea = sea !== null && !loose;
+        let x = loose ? 8 + fr() * 374 : inSea ? seaX + (fr() + fr() - 1) * seaW : d[0] + (fr() + fr() - 1) * d[2];
+        x = Math.max(8, Math.min(382, x));
+        const y = Math.max(hill(x) + 8, Math.min(557, loose || inSea ? 472 + Math.pow(fr(), 0.85) * 86 : d[1] + (fr() + fr() - 1) * (10 + d[2] * 0.28)));
+        const own = fr() < 0.68 && !loose, ofSea = inSea && fr() < 0.86;
+        const kind = ofSea && typeof sea === 'number' ? sea : own ? d[3] : bed.kinds[Math.floor(fr() * bed.kinds.length)], size = (0.46 + fr() * fr() * 0.5 + fr() * 0.45) * (ofSea ? 0.85 : 1), lean = (fr() - 0.5) * 0.26, phase = fr() * 6.28, order = fr(), tuft = fr();
+        if (y < 500 && Math.abs(x - 195) < trunkHalf) x += x < 195 ? -trunkHalf : trunkHalf;   // not on the foot of the tree
+        const growPick = fr() < 0.58 ? (own ? d[4] : bed.grow[Math.floor(fr() * bed.grow.length)]) : null, growKind = ofSea ? (typeof sea === 'string' ? sea : null) : growPick;
+        const age = yp - bed.from - order * (bed.grown - bed.from - 1);
+        const g = clamp(age / 1) * (1 - fadeOut);
+        if (growKind) {
+          if (age < 0 || fadeOut >= 1) continue;
+          items.push({ y: y, draw: () => {
+            const tallOne = growKind[0] === 't', row = Number(growKind.slice(1)), im = this.img(tallOne ? 'growTall' : 'growGround');
+            if (!im._ok) return;
+            const st = Math.min(3, age), i0 = Math.floor(st), m = st - i0, k2 = zoom * depth(y) * size;
+            const cw = tallOne ? 128 : 200, ch = tallOne ? 256 : 160, dw = (tallOne ? 31 : 50) * k2, dh = dw * ch / cw, foot = tallOne ? 250 / 256 : 0.985;
+            c.save(); c.translate(x, y + 1);
+            c.rotate((tallOne ? lean * 0.5 + Math.sin(t * 1.2 + phase) * 0.04 : Math.sin(t * 1.1 + phase) * 0.012) + fadeOut * 0.35 * (lean < 0 ? -1 : 1));
+            if (phase > 3.14) c.scale(-1, 1);
+            const a = (1 - fadeOut) * clamp(age * 3 + 0.25);
+            c.globalAlpha = a; c.drawImage(im, i0 * cw, row * ch, cw, ch, -dw / 2, -dh * foot, dw, dh);
+            if (m > 0.02 && i0 < 3) { c.globalAlpha = a * m; c.drawImage(im, (i0 + 1) * cw, row * ch, cw, ch, -dw / 2, -dh * foot, dw, dh); }
+            c.restore(); c.globalAlpha = 1;
+          } });
+          continue;
+        }
+        if (g <= 0) continue;
+        items.push({ y: y, draw: () => {
+          const tall = { 10: 1.35, 11: 1.3, 14: 1.2, 7: 0.6, 8: 0.75 }[kind] || 1;   // foxglove and sunflower stand tall, crocus stays low
+          const hgt = 44 * size * tall * zoom * depth(y) * back(g);
+          const im = this.img('flower' + kind);
+          if (!im._ok) return;
+          const w = hgt * im.naturalWidth / im.naturalHeight;
+          soft(x + 2, y, hgt * 0.3, '40,80,50', 0.3 * g, 1, 0.3);
+          sprite('flower' + kind, x, y, w, { rot: lean + Math.sin(t * 1.3 + phase) * 0.045 + fadeOut * 0.5 * (lean < 0 ? -1 : 1), flip: phase > 3.14 });
+          // grass in front of the stem, so the flower stands in the meadow instead of on it
+          c.strokeStyle = autumn ? 'rgba(160,124,56,0.85)' : 'rgba(88,136,72,0.85)'; c.lineWidth = 0.9;
+          for (let j = -2; j <= 2; j++) {
+            const bx = x + j * hgt * 0.07 + tuft * 2, bh = hgt * (0.2 + 0.1 * ((j + 3) % 3));
+            c.beginPath(); c.moveTo(bx, y + 1); c.quadraticCurveTo(bx + j * 0.6, y - bh * 0.6, bx + j * 1.6 + Math.sin(t * 1.4 + bx) * 0.8, y - bh); c.stroke();
+          }
+        } });
+      }
+    }
+    L.props.forEach((q0, pi) => {
+      const g = clamp(pl * 2.5 - q0.at + 1) * (1 - ww);   // the little things in the grass come with the days, not the words
+      if (g <= 0) return;
+      // they do not come back in the same places: after each winter the tufts, clover, ferns and stones are somewhere else, and some are gone
+      const pr = this.rng(7000 + yr * 17 + pi * 3);
+      if (pr() < 0.3) return;
+      const kind = [0, 1, 3, 4, 5, 0, 1, 3, 4, 5, 0, 1, 3, 2][Math.floor(pr() * 14)];   // mushrooms are the rare find, not one in six
+      let px2 = 8 + pr() * 374; const py2 = Math.max(hill(px2) + 8, 472 + Math.pow(pr(), 0.75) * 86);
+      if (py2 < 498 && Math.abs(px2 - 195) < 60) px2 += px2 < 195 ? -70 : 70;
+      const q = { x: px2, y: py2, kind: kind, size: [20, 17, 11, 21, 19, 12][kind] * (0.6 + pr() * 0.75), flip: pr() < 0.5 };
+      items.push({ y: q.y, draw: () => {
+        const w = q.size * zoom * depth(q.y) * 1.2 * back(g);
+        soft(q.x, q.y, w * 0.5, '40,80,50', 0.22 * g, 1, 0.22);
+        sprite('prop' + q.kind, q.x, q.y + 1, w, { flip: q.flip, a: aG < 0.5 ? 0.5 + aG : 1 });
+      } });
+    });
+    // animals: [first step, picture, width, lane y, how it moves, left end, right end, speed px/s, phase]
+    // Two layers of reward: the tree itself grows a little every 50 words, and every 250 words something arrives —
+    // a flower on the 500s, a creature on the 250s in between.
+    // things that belong to one season only: leaf heaps, acorns and mushroom clumps in autumn; snowdrops and berry bushes in winter
+    for (const set of [{ w: aw, names: ['aprop0', 'aprop1', 'aprop0', 'aprop1', 'aprop0', 'aprop2'], sizes: [26, 15, 22, 15, 24, 17], n: 5 + Math.floor(yr * 0.6), seed: 71 },
+                       { w: ww, names: ['wprop0', 'wprop1', 'wprop0'], sizes: [16, 30, 14], n: 3 + Math.floor(yr * 0.5), seed: 83 }]) {
+      if (set.w <= 0.02 || s < 20) continue;
+      const sr = this.rng(set.seed + yr * 13);
+      for (let i = 0; i < set.n; i++) {
+        const j = Math.floor(sr() * set.names.length), y = 488 + sr() * 64, sz = set.sizes[j] * (0.8 + sr() * 0.4), fl = sr() < 0.5;
+        let x = 12 + sr() * 366;
+        if (y < 504 && Math.abs(x - 195) < trunkHalf + 12) x += x < 195 ? -(trunkHalf + 16) : trunkHalf + 16;
+        items.push({ y: y, draw: () => {
+          const w = sz * zoom * depth(y) * 1.2;
+          soft(x, y, w * 0.5, '40,70,60', 0.2 * set.w, 1, 0.22);
+          sprite(set.names[j], x, y + 1, w, { flip: fl, a: set.w });
+        } });
+      }
+    }
+    // The animals do not travel across the meadow (a picture sliding from side to side cheapens the painting), but they must
+    // plainly be alive. Each has its own place for the visit and, there: breathes, looks about in quick turns of the head,
+    // flicks its tail, gives a little hop now and then, and every so often shuffles a few steps and turns round.
+    //   at · pic · w · the area it may be in · neck / rump: where head and tail join (fractions) · nod / wag: how far they move
+    //   roam: how far it shuffles from its place · hop: height of its little hops (0 = it walks) · kind: 'glance' or 'graze'
+    const visit = (() => { const dP = Number(this.props.day ?? -1), nw = new Date(); return dP >= 0 ? dP : Math.floor(Date.UTC(nw.getFullYear(), nw.getMonth(), nw.getDate()) / 86400000); })();
+    const beasts = [
+      { at: 5, pic: 'rabbitSit', w: 24, x0: 50, x1: 340, y0: 498, y1: 520, neck: [0.58, 0.42], nod: 0.2, rump: null, wag: 0, roam: 20, hop: 5, kind: 'glance', seed: 1 },
+      { at: 15, pic: 'snail', w: 10, x0: 60, x1: 320, y0: 536, y1: 552, neck: [0.4, 0.5], nod: 0.1, rump: null, wag: 0, roam: 0, hop: 0, kind: 'crawl', seed: 3 },
+      { at: 35, pic: 'ladybug', w: 6, x0: 60, x1: 330, y0: 520, y1: 548, neck: null, nod: 0, rump: null, wag: 0, roam: 0, hop: 0, kind: 'crawl', seed: 5 },
+      { at: 65, pic: 'squirrelSit', w: 19, x0: 70, x1: 320, y0: 490, y1: 506, neck: [0.5, 0.42], nod: 0.17, rump: [0.62, 0.7], wag: 0.16, roam: 22, hop: 4, kind: 'glance', seed: 7 },
+      { at: 75, pic: 'frog', w: 10, x0: 50, x1: 340, y0: 530, y1: 550, neck: null, nod: 0, rump: null, wag: 0, roam: 24, hop: 9, kind: 'glance', seed: 9 },
+      { at: 95, pic: 'sparrowPeck', w: 11, x0: 50, x1: 340, y0: 500, y1: 540, neck: null, nod: 0, rump: [0.7, 0.4], wag: 0.14, roam: 16, hop: 3, kind: 'glance', seed: 10 },
+      { at: 105, pic: 'hedgehog', w: 20, x0: 60, x1: 330, y0: 512, y1: 534, neck: [0.34, 0.62], nod: 0.16, rump: null, wag: 0, roam: 14, hop: 0, kind: 'graze', seed: 11 },
+      { at: 115, pic: 'rabbitHop', w: 32, x0: 50, x1: 340, y0: 500, y1: 530, neck: null, nod: 0, rump: null, wag: 0, roam: 0, hop: 0, kind: 'glance', seed: 13 },
+      { at: 135, pic: 'mouse', w: 9, x0: 50, x1: 340, y0: 506, y1: 530, neck: [0.46, 0.45], nod: 0.22, rump: [0.7, 0.8], wag: 0.2, roam: 16, hop: 0, kind: 'glance', seed: 15 },
+      { at: 155, pic: 'squirrelRun', w: 24, x0: 60, x1: 330, y0: 488, y1: 512, neck: null, nod: 0, rump: null, wag: 0, roam: 0, hop: 0, kind: 'glance', seed: 17 },
+      { at: 195, pic: 'fawn', w: 50, x0: 250, x1: 335, y0: 496, y1: 506, neck: [0.5, 0.36], nod: 0.2, rump: [0.9, 0.32], wag: 0.5, roam: 8, hop: 0, kind: 'graze', seed: 19 },
+      { at: 245, pic: 'rabbitSit', w: 22, x0: 50, x1: 340, y0: 520, y1: 546, neck: [0.58, 0.42], nod: 0.2, rump: null, wag: 0, roam: 18, hop: 5, kind: 'glance', seed: 21 },
+      { at: 275, pic: 'squirrelSit', w: 17, x0: 50, x1: 340, y0: 530, y1: 548, neck: [0.5, 0.42], nod: 0.17, rump: [0.62, 0.7], wag: 0.16, roam: 20, hop: 4, kind: 'glance', seed: 23 }];
+    // on some visits a butterfly has settled in the grass, wings closed, opening and shutting them slowly
+    if (!winter && !rain && night < 0.5 && s >= 25) {
+      const rr = this.rng(visit * 29 + 3);
+      for (const nm of ['bflyYRest', 'bflyBRest']) {
+        const show = rr() < 0.55, x = 30 + rr() * 330, y = 500 + rr() * 46, fl = rr() < 0.5;
+        if (!show || (nm === 'bflyBRest' && s < 55)) continue;
+        items.push({ y: y, draw: () => { sprite(nm, x, y - 9 * zoom * depth(y), 9 * zoom * depth(y) * 1.25, { flip: fl, sx: 0.55 + 0.45 * Math.abs(Math.sin(t * 0.9 + x)) }); } });
+      }
+    }
+    const asleep = { snail: 1, ladybug: 1, frog: 1, hedgehog: 1 };   // these sit the winter out
+    beasts.forEach((b) => {
+      // at night the rabbits, squirrels and the fawn are asleep where they are; the smaller creatures have gone to ground
+      const bed = { rabbitSit: 'sleepRabbit', squirrelSit: 'sleepSquirrel', fawn: 'sleepFawn' }[b.pic];
+      const a = (winter && asleep[b.pic] ? 0 : clamp(s - b.at + 1)) * (bed ? 1 : 1 - night);
+      if (a <= 0) return;
+      const pr = this.rng(visit * 53 + b.seed * 911);
+      let x = b.x0 + pr() * (b.x1 - b.x0);
+      const y = b.y0 + pr() * (b.y1 - b.y0);
+      let faceRight = pr() < 0.5;
+      if (y < 502 && Math.abs(x - 195) < trunkHalf + b.w * 0.5) x += x < 195 ? -(trunkHalf + b.w) : trunkHalf + b.w;
+      // a caught-in-the-air picture (hopping rabbit, running squirrel) only shows on some visits; otherwise that animal is elsewhere today
+      const still = b.pic === 'rabbitHop' || b.pic === 'squirrelRun';
+      if (still && pr() < 0.55) return;
+      // on some visits the same animal is found doing something else: the rabbit eating, the squirrel standing up to look
+      const sleeping = bed && night > 0.5;
+      const pose = sleeping || still ? null : poseOf(b.pic, b.seed + visit * 0.37, 3.2 + hash(b.seed) * 2.4);
+      // head and tail of the picture are only bent while the animal is in its first, plain pose
+      const plain = !pose || pose.now[0] === pose.base;
+      const pic = sleeping ? bed : b.pic, neck = sleeping || !plain || pose ? null : b.neck, rump = sleeping || !plain ? null : b.rump;
+      let lift = 0, rot = 0, head = 0, wag = 0, sy = 1;
+      if (b.kind === 'crawl') {
+        // snails and ladybirds do glide: slowly, a little way, and back
+        const u = t * 0.035 + b.seed;
+        x += Math.sin(u) * 34; faceRight = Math.cos(u) > 0;
+        head = b.nod * Math.sin(t * 0.8 + b.seed);
+      } else if (sleeping) {
+        sy = 1 + Math.sin(t * 1.1 + b.seed) * 0.03;   // slow, deep breathing
+      } else if (!still) {
+        sy = 1 + Math.sin(t * 2.1 + b.seed) * 0.024;   // breathing you can see
+        // now and then a few shuffling steps to one side, turning to face that way; then still again
+        const period = 9 + hash(b.seed) * 6, u = t / period + hash(b.seed + 3), k = Math.floor(u), f = u - k;
+        const spot = (n) => (hash(n * 7.3 + b.seed) - 0.5) * 2 * b.roam;
+        const p0 = spot(k), p1 = spot(k + 1), go = clamp(f / (0.9 / period));
+        x += p0 + (p1 - p0) * smooth(go);
+        if (Math.abs(p1 - p0) > 5 && go < 1) faceRight = p1 > p0;
+        else if (Math.abs(p1 - p0) > 5) faceRight = hash(k * 3.1 + b.seed) < 0.5 ? p1 > p0 : faceRight;
+        if (go < 1 && b.hop > 0) lift = Math.abs(Math.sin(go * Math.PI * 2)) * b.hop;
+        if (go < 1 && b.hop === 0) rot = Math.sin(go * Math.PI * 6) * 0.04;
+        // a small hop on the spot, out of the blue
+        const hp = frac(t * 0.11 + hash(b.seed + 9));
+        if (b.hop > 0 && hp < 0.04) lift += Math.sin(hp / 0.04 * Math.PI) * b.hop * 0.8;
+        head = !neck ? 0 : b.kind === 'graze' ? b.nod * (0.4 + 0.6 * Math.sin(t * 0.7 + b.seed)) * (0.75 + 0.25 * Math.sin(t * 3.1 + b.seed)) : b.nod * glance(0.75, b.seed, 0.12);
+        // tails: a squirrel's twitches in bursts, a fawn's and a mouse's flick
+        if (rump) wag = b.wag * (hash(Math.floor(t * 0.6 + b.seed)) > 0.55 ? Math.sin(t * 9 + b.seed) : Math.sin(t * 1.3 + b.seed) * 0.25);
+      }
+      items.push({ y: y, draw: () => {
+        const w = b.w * zoom * depth(y) * 1.25, lz = lift * zoom;
+        soft(x, y, w * 0.5, '36,72,48', 0.34 * a * (still ? 0.5 : 1 - lz / 24), 1, 0.2);
+        const ws = w * (sleeping ? (pic === 'sleepFawn' ? 0.7 : 1.15) : 1);
+        drawPose(pic, pose, x, y - lz - (still ? w * 0.12 : 0), ws, { a: a, flip: faceRight, rot: rot, sy: sy,
+          bend: neck ? { x: neck[0], y: neck[1], a: head } : null, tail: rump ? { x: rump[0], y: rump[1], a: wag } : null });
+      } });
+    });
+    items.sort((m, n) => m.y - n.y);
+    // one frame of the sheet of new creatures, drawn standing on (x, y) or centred on it
+    const critter = (row, col, x, y, w, o) => {
+      const im = this.img('critters'); if (!im._ok) return;
+      c.save(); c.translate(x, y); if (o && o.rot) c.rotate(o.rot); if (o && o.flip) c.scale(-1, 1);
+      c.globalAlpha = o && o.a !== undefined ? o.a : 1;
+      c.drawImage(im, col * 128, row * 128, 128, 128, -w / 2, o && o.centre ? -w / 2 : -w * 0.96, w, w);
+      c.restore(); c.globalAlpha = 1;
+    };
+    // A fox: on some days one sits in the meadow, at dusk and after dark too, when the others are asleep. It stays where it is;
+    // every few seconds it blinks, and now and then its tail lifts and settles again.
+    if (!rain && s >= 100 && wx !== 'fog' && hash(wDay * 13.3) < 0.2) {
+      let fx = 46 + hash(wDay * 14.9) * 298; if (Math.abs(fx - 195) < 60) fx += fx < 195 ? -66 : 66;
+      const fy = 498 + hash(wDay * 16.1) * 44;
+      items.push({ y: fy, draw: () => {
+        const cyc = (t + hash(wDay * 2.2) * 9) % 9, col = cyc > 4 && cyc < 4.16 ? 3 : cyc > 6.2 && cyc < 7 ? 1 : cyc >= 7 && cyc < 7.25 ? 2 : 0;
+        const w = 46 * zoom * depth(fy);
+        soft(fx, fy, w * 0.42, '30,50,40', 0.26, 1, 0.16);
+        critter(0, col, fx, fy, w, { flip: hash(wDay * 17.3) < 0.5 });
+      } });
+      items.sort((a, b) => a.y - b.y);
+    }
+    for (const it of items) it.draw();
+
+    // 6. things in the air
+    const air = [[25, 'bflyY', 70, 400], [55, 'bflyB', 290, 360], [95, 'bflyY', 150, 300], [145, 'bflyB', 320, 440], [175, 'bflyY', 60, 330], [215, 'bflyB', 230, 420], [265, 'bflyY', 330, 300]];
+    air.forEach((b, i) => {
+      const a = winter || rain ? 0 : clamp(s - b[0] + 1) * (1 - night);
+      if (a <= 0) return;
+      const x = b[2] + Math.sin(t * 0.28 + i * 1.7) * 40 + Math.sin(t * 0.9 + i) * 6, y = b[3] + Math.cos(t * 0.34 + i * 2.1) * 26 + Math.sin(t * 1.5 + i) * 3;
+      sprite(b[1], x, y, (13 + (i % 3) * 2) * (0.7 + 0.5 * zoom), { a: a, sx: 0.45 + 0.55 * Math.abs(Math.sin(t * 5 + i)), rot: Math.sin(t * 0.4 + i) * 0.25 });
+    });
+    // a peacock butterfly, painted with its wings open, half shut and shut: it really beats them, and glides a moment between beats
+    if (s >= 70 && !winter && !rain && yp >= 1.5 && yp < 12 && hash(wDay * 18.7) < 0.55) {
+      const bx = 195 + Math.sin(t * 0.21 + 2) * 130 + Math.sin(t * 0.8) * 8, by = 400 + Math.cos(t * 0.27 + 1) * 60 + Math.sin(t * 1.3) * 4;
+      const beat = (t * 1.1) % 1, col = beat < 0.5 ? [0, 1, 2, 3][Math.floor(beat * 8) % 4] : 0;
+      critter(2, col, bx, by, 17 * (0.7 + 0.5 * zoom), { a: 1 - night, centre: true, rot: Math.sin(t * 0.4) * 0.3 });
+    }
+    // a dragonfly, in summer: it hangs in the air, then is suddenly somewhere else
+    if (s >= 30 && !winter && !rain && yp >= 4.5 && yp < 10.5 && wx !== 'fog' && hash(wDay * 15.1) < 0.4) {
+      const seg = 2.8, k = Math.floor(t / seg), f = t - k * seg, at = (n) => [36 + hash(n * 3.7 + wDay) * 318, 372 + hash(n * 5.3 + wDay) * 120];
+      const p0 = at(k - 1), p1 = at(k), u = smooth(f / 0.4), dx = p0[0] + (p1[0] - p0[0]) * u + Math.sin(t * 7) * 0.8, dy = p0[1] + (p1[1] - p0[1]) * u + Math.sin(t * 5.3) * 0.8;
+      critter(3, Math.floor(t * 22) % 4, dx, dy, 19 * (0.7 + 0.5 * zoom), { a: 1 - night, centre: true, flip: p1[0] > p0[0], rot: (p1[0] > p0[0] ? 1 : -1) * 0.08 });
+    }
+    if (s >= 184 && !winter && !rain) {
+      const a = clamp(s - 184) * (1 - night);
+      sprite('bee', 150 + Math.sin(t * 1.9) * 26, 512 + Math.sin(t * 3.1) * 9, 9 * (0.7 + 0.5 * zoom), { a: a, flip: Math.cos(t * 1.9) > 0, rot: Math.sin(t * 30) * 0.05 });
+    }
+    // A bird in the air is never still. Now and then one crosses the sky: small and far off, on a shallow curve, beating its wings,
+    // gone in a few seconds. Between crossings the sky is empty.
+    { const br = this.rng(visit * 17 + 5), every = 14 + br() * 10, dur = 6.5;
+      const k = Math.floor(t / every), f = t - k * every;
+      if (s >= 60 && night < 0.5 && !rain && f < dur && hash(k * 9.1 + visit) < 0.7) {
+        const u = f / dur, toRight = hash(k * 4.7 + visit) < 0.5, pic = s >= 165 && hash(k * 2.3) < 0.4 ? 'blueFly' : 'sparrowFly';
+        const y0 = 50 + hash(k * 6.1) * 120, x = toRight ? -30 + u * 450 : 420 - u * 450;
+        const y = y0 - Math.sin(u * Math.PI) * 26 + Math.sin(t * 9) * 1.5;
+        // from spring to early autumn some of the birds that cross are swallows, painted in three moments of the wingbeat
+        if (!winter && yp >= 1 && yp < 12 && hash(k * 5.9 + visit) < 0.45) critter(1, [0, 1, 2, 1][Math.floor(t * 11) % 4], x, y, 16 + hash(k * 3.3) * 5, { a: (1 - night) * Math.min(1, u * 8, (1 - u) * 8), centre: true, flip: toRight, rot: (toRight ? 1 : -1) * (0.5 - u) * 0.3 });
+        else sprite(pic, x, y, 15 + hash(k * 3.3) * 6, { a: (1 - night) * Math.min(1, u * 8, (1 - u) * 8), flip: toRight, sy: 0.78 + 0.22 * Math.abs(Math.sin(t * 11)), rot: (toRight ? 1 : -1) * (0.5 - u) * 0.25 });
+      } }
+
+    // light of the hour, laid over the whole painting like a glaze
+    if (dawn > 0) {
+      c.globalCompositeOperation = 'multiply';
+      const g1 = c.createLinearGradient(0, 0, 0, H);
+      g1.addColorStop(0, 'rgba(196,188,226,' + 0.5 * dawn + ')'); g1.addColorStop(0.55, 'rgba(255,196,176,' + 0.55 * dawn + ')'); g1.addColorStop(1, 'rgba(222,206,214,' + 0.45 * dawn + ')');
+      c.fillStyle = g1; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-over';
+      soft(60, 452, 210, '255,214,170', 0.5 * dawn, 1.5, 0.5);
+    }
+    if (dusk > 0) {
+      c.globalCompositeOperation = 'multiply';
+      const g2 = c.createLinearGradient(0, 0, 0, H);
+      g2.addColorStop(0, 'rgba(150,140,200,' + 0.55 * dusk + ')'); g2.addColorStop(0.5, 'rgba(255,150,96,' + 0.6 * dusk + ')'); g2.addColorStop(1, 'rgba(206,150,130,' + 0.55 * dusk + ')');
+      c.fillStyle = g2; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-over';
+      soft(330, 456, 230, '255,170,96', 0.55 * dusk, 1.5, 0.45);
+    }
+    if (sheet) {
+      // tint the sheet (only where something is painted): warm at sunset, towards night blue after dark; then lay it over the sky
+      c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 1;
+      // Sunset and sunrise: the tree, the meadow things and the animals stand in that light. A flat veil of orange only made them milky;
+      // the colour is multiplied in instead (shadows stay dark, greens turn bronze), which also pulls them down towards silhouette
+      // against the bright sky. Multiplying paints the empty parts of the sheet too, so its own outline is put back afterwards.
+      const lowLight = glow * (1 - night);
+      if (lowLight > 0.003) {
+        if (!this._fgMask) { this._fgMask = document.createElement('canvas'); this._fgMask.width = 780; this._fgMask.height = 1120; }
+        const mk = this._fgMask.getContext('2d'); mk.setTransform(1, 0, 0, 1, 0, 0); mk.globalCompositeOperation = 'copy'; mk.drawImage(this._fg, 0, 0);
+        c.globalCompositeOperation = 'multiply';
+        c.fillStyle = 'rgba(' + duskTint + ',' + 0.85 * lowLight + ')'; c.fillRect(0, 0, W, H);
+        c.fillStyle = 'rgba(150,104,120,' + 0.42 * lowLight + ')'; c.fillRect(0, 0, W, H);
+        c.globalCompositeOperation = 'destination-in'; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this._fgMask, 0, 0); c.restore();
+        c.globalCompositeOperation = 'source-atop';
+        c.fillStyle = 'rgba(214,104,64,' + 0.07 * lowLight + ')'; c.fillRect(0, 0, W, H);
+      }
+      c.fillStyle = 'rgba(16,28,76,' + 0.66 * night + ')'; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-over';
+      main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
+      main.drawImage(this._fg, 0, 0, W, H);
+      c = main;
+      // a little moonlight on the side of the tree facing the moon, and fireflies over the meadow
+      soft(195 + (sunU - 0.5) * 60, boxA.y0 + (boxA.base - boxA.y0) * 0.35, Math.max(20, treeW * 0.5), '150,176,255', 0.16 * night * clamp(s));
+      if (!winter && !rain) {
+        c.globalCompositeOperation = 'lighter';
+        const nFly = Math.min(L.flies.length, Math.floor(3 + s / 18));
+        for (let i = 0; i < nFly; i++) {
+          const q = L.flies[i], glow = Math.max(0, Math.sin(t * q[3] * 1.6 + q[2]));
+          const x = q[0] + Math.sin(t * 0.4 * q[3] + q[2]) * 26, y = q[1] + Math.cos(t * 0.5 * q[3] + q[2] * 2) * 14;
+          soft(x, y, 7, '220,255,140', 0.75 * night * glow);
+          c.fillStyle = 'rgba(245,255,190,' + 0.9 * night * glow + ')'; c.beginPath(); c.arc(x, y, 1.1, 0, TAU); c.fill();
+        }
+        c.globalCompositeOperation = 'source-over';
+      }
+    }
+
+    // the white stag: on a very few days it walks out of the left, stands a while by the tree — blinks, flicks an ear — and walks on
+    if (!deerOn) this._deer0 = null;
+    if (deerOn) {
+      const im = this.img('deerSheet');
+      if (im._ok) {
+        const hh = 104 * zoom,   /* a grown stag: about twice the fawn, and it shrinks with the view exactly as the fawn does */ wd = hh * 200 / 240, fps = 9, v = wd * 0.42 * fps / 12;
+        let stopX = 70 + hash(wDay * 3.9) * 250; if (Math.abs(stopX - 195) < 52) stopX += stopX < 195 ? -62 : 62;
+        // the walk starts when the stag's turn comes (the page opening, or the scene being switched to it), not at some point of a fixed clock,
+        // so it is never a long empty wait; after it has left it is back within a few seconds
+        const tIn = (stopX + 50) / v, idle = 17, lap = tIn + idle + (W + 60 - stopX) / v + 6;
+        if (this._deer0 === undefined || this._deer0 === null) this._deer0 = (typeof window !== 'undefined' && window.WT_STATIC) ? 0 : t;
+        const f = (t - this._deer0) % lap;
+        let x, fr;
+        if (f < tIn) { x = -50 + f * v; fr = Math.floor(f * fps) % 12; }
+        else if (f < tIn + idle) { x = stopX; const cyc = (f - tIn) % 5.5; fr = cyc > 1.2 && cyc < 1.3 ? 13 : cyc >= 1.3 && cyc < 1.42 ? 14 : cyc >= 1.42 && cyc < 1.5 ? 13 : cyc > 3.4 && cyc < 3.52 ? 15 : cyc >= 3.52 && cyc < 3.7 ? 16 : cyc >= 3.7 && cyc < 3.8 ? 15 : 12; }
+        else { const q = f - tIn - idle; x = stopX + q * v; fr = Math.floor(q * fps) % 12; }
+        if (x < W + 60) {
+          const y = hill(x) + 17;
+          soft(x, y, wd * 0.5, '30,50,40', 0.24 * (1 - night), 1, 0.14);
+          soft(x, y - hh * 0.55, hh * 0.85, '255,244,214', 0.1 + 0.16 * night);
+          c.globalAlpha = 1; c.drawImage(im, (fr % 10) * 200, Math.floor(fr / 10) * 240, 200, 240, x - wd / 2, y - hh * 0.985, wd, hh);
+        }
+      }
+    }
+    if (wx === 'overcast' && night < 0.9) { c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(176,182,192,' + 0.24 * (1 - night) + ')'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
+    // fog lies in the hollows and hides the far side of the meadow; morning mist is the same thing thinner, gone before noon
+    if (fogA > 0.003) {
+      if (wx === 'fog') { c.fillStyle = 'rgba(236,236,240,' + 0.2 * fogA + ')'; c.fillRect(0, 0, W, H); }
+      const gv = c.createLinearGradient(0, 170, 0, H);
+      gv.addColorStop(0, 'rgba(240,240,242,0)'); gv.addColorStop(0.5, 'rgba(240,240,242,' + 0.5 * fogA + ')'); gv.addColorStop(1, 'rgba(242,242,244,' + 0.3 * fogA + ')');
+      c.fillStyle = gv; c.fillRect(0, 170, W, H - 170);
+      for (let i = 0; i < 8; i++) soft(((i * 97 + t * (2.5 + (i % 3))) % 580) - 90, 392 + (i % 4) * 30, 120, '248,248,250', 0.28 * fogA, 2.2, 0.32);
+    }
+    // spring: petals carried on the air, near ones fast and far ones slow
+    if (petalsOn) {
+      for (let k = 0; k < 3; k++) {
+        const im = this.img('petals' + (k + 1));
+        if (!im._ok) continue;
+        // each painting holds far more petals than a breeze carries: only some patches of it are used, so a few drift by at a time
+        const gust = wx === 'windy' ? 2.2 : 1, ox = (t * (10 + k * 8) * gust + k * 140) % 435, oy = (t * (15 + k * 7) + k * 200) % 580;
+        c.globalAlpha = (0.85 - k * 0.1) * (1 - night * 0.45);
+        for (let cell = 0; cell < 24; cell++) {
+          if (hash(cell * 3.7 + k * 11 + wDay) > (wx === 'windy' ? 0.3 : 0.16)) continue;
+          const cx = cell % 4, cy = Math.floor(cell / 4);
+          for (const dx of [0, -435]) for (const dy of [0, -580]) c.drawImage(im, cx * 216, cy * 192, 216, 192, -22.5 + ox + dx + cx * 108.75, -4 + oy + dy + cy * 96.67, 108.75, 96.67);
+        }
+      }
+      c.globalAlpha = 1;
+    }
+    // pencil marks up the left margin, like a child's height on a door frame: one tick per 1,000 words,
+    // each at the height the tree reaches by then, and a small label where the tree is today
+    if ((this.props.marks ?? true) && s >= 1) {
+      const total = this.total(), ink = night > 0.5 ? 'rgba(236,230,214,' : 'rgba(70,58,50,';
+      c.lineWidth = 0.7;
+      for (let w = 1000; w <= total; w += 1000) {
+        const sw = w / total * 280, tb = this.treeHeight(sw), y = this.treeBox(tb.k, tb.H).y0;
+        const reached = sw <= s, big = w % 5000 === 0;
+        c.strokeStyle = ink + (reached ? 0.5 : 0.2) + ')';
+        c.beginPath(); c.moveTo(7, y); c.lineTo(big ? 17 : 12, y); c.stroke();
+      }
+      const yNow = boxA.y0, words = Math.round(Math.max(0, Math.min(total, Number(this.props.words ?? 0) || 0)));
+      c.strokeStyle = ink + '0.7)'; c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(7, yNow); c.lineTo(24, yNow); c.stroke();
+      c.fillStyle = ink + '0.75)';
+      c.font = "600 10px 'Noto Serif TC', Georgia, serif"; c.textBaseline = 'middle';
+      c.fillText(words.toLocaleString('en-US') + ' 字', 28, yNow);
+      const cap = String(this.props.caption ?? '');
+      if (cap) { c.font = "500 9px 'Noto Serif TC', Georgia, serif"; c.fillStyle = (night > 0.5 ? 'rgba(226,196,120,' : 'rgba(150,108,30,') + '0.9)'; c.fillText(cap, 28, yNow + 12); }
+    }
+
+    if (rain > 0) {
+      // everything gets a cool wet cast, then the rain itself: slanted streaks at three distances, and small rings where drops land
+      c.globalCompositeOperation = 'multiply';
+      c.fillStyle = storm ? 'rgba(112,126,158,0.5)' : 'rgba(150,170,190,0.34)'; c.fillRect(0, 0, W, H);
+      if (flash > 0) { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(214,224,255,' + 0.3 * flash + ')'; c.fillRect(0, 0, W, H); }
+      c.globalCompositeOperation = 'source-over';
+      c.lineCap = 'round';
+      for (let i = 0; i < 150; i++) {
+        const q = L.flakes[i], layer = i % 3, speed = 1.5 + layer * 0.55;
+        const y = ((q[1] + t * speed * (0.8 + q[3] * 0.25)) % 1) * 600 - 30, x = ((q[0] * 460 - y * 0.2) % 460 + 460) % 460 - 30;
+        const len = 9 + layer * 7;
+        c.strokeStyle = 'rgba(232,240,250,' + (0.2 + layer * 0.12) + ')'; c.lineWidth = 0.5 + layer * 0.3;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x - len * 0.2, y + len); c.stroke();
+      }
+      for (let i = 0; i < 22; i++) {
+        const q = L.flakes[150 + i], ph = (t * 1.4 + q[2]) % 1;
+        const x = 10 + q[0] * 370, y = hill(x) + 8 + q[1] * 86;
+        c.strokeStyle = 'rgba(240,246,252,' + 0.5 * (1 - ph) + ')'; c.lineWidth = 0.7;
+        c.beginPath(); c.ellipse(x, y, 1 + ph * 6, (1 + ph * 6) * 0.3, 0, 0, TAU); c.stroke();
+      }
+    }
+    // weather of the season: snow drifting down in winter, a few leaves letting go in autumn
+    if (ww > 0.02 && snowfall > 0) {
+      const nFlake = Math.round(L.flakes.length * (snowfall >= 1 ? 1 : 0.3));
+      for (let i = 0; i < nFlake; i++) {
+        const q = L.flakes[i];
+        const drift = snowfall >= 1 ? t * 14 : 0;   // a heavy fall comes down on the wind
+        const y = ((q[1] + t * (snowfall >= 1 ? 0.07 : 0.03) * q[3]) % 1) * 580 - 10, x = ((q[0] * 390 + Math.sin(t * 0.6 + q[2]) * 12 + drift) % 400 + 400) % 400 - 5;
+        c.fillStyle = 'rgba(255,255,255,' + 0.9 * aG * ww + ')';
+        c.beginPath(); c.arc(x, y, q[4], 0, TAU); c.fill();
+      }
+    } else if (yp > 11 && yp < 16.5 && !lastYear && s >= 20 && (this.props.species ?? 'oak') !== 'spruce') {
+      const cols = ['214,150,52', '196,96,44', '226,184,72'];
+      for (let i = 0; i < 12; i++) {
+        const q = L.flakes[i];
+        const y = boxA.y0 + ((q[1] + t * 0.022 * q[3]) % 1) * (boxA.base - boxA.y0 + 10), x = boxA.x0 + q[0] * (boxA.x1 - boxA.x0) + Math.sin(t * 0.9 + q[2]) * 16;
+        c.save(); c.translate(x, y); c.rotate(q[2] + t * q[3]);
+        c.fillStyle = 'rgba(' + cols[i % 3] + ',0.9)'; c.beginPath(); c.ellipse(0, 0, 3 * (0.6 + 0.5 * zoom), 1.7 * (0.6 + 0.5 * zoom), 0, 0, TAU); c.fill(); c.restore();
+      }
+    }
+
+    // an occasional reminder is written into the picture like a pencilled note beside the tree, never as a banner over it
+    const note = String(this.props.note ?? '');
+    if (note) {
+      const nx = Math.min(W - 12 - note.length * 10.5, boxA.x1 + 14), ny = boxA.base - 22;
+      const ink2 = night > 0.5 ? 'rgba(236,230,214,' : 'rgba(70,58,50,';
+      c.strokeStyle = ink2 + '0.45)'; c.lineWidth = 0.7;
+      c.beginPath(); c.moveTo(nx - 9, ny + 9); c.quadraticCurveTo(nx - 6, ny + 2, nx - 2, ny); c.stroke();
+      c.fillStyle = ink2 + '0.62)'; c.font = "500 10px 'Noto Serif TC', 'Songti TC', Georgia, serif"; c.textBaseline = 'middle';
+      c.fillText(note, nx, ny);
+    }
+
+    // 7. the last stretch: the light turns golden, and at the very end petals drift down
+    const gold = smooth((p - 0.8) / 0.2) * (1 - night);   // the golden light belongs to the day
+    if (gold > 0) {
+      soft(40, 60, 520, '255,206,128', 0.3 * gold);
+      c.fillStyle = 'rgba(255,214,150,' + 0.08 * gold + ')'; c.fillRect(0, 0, W, H);
+    }
+    if (bloom > 0.5 && (this.props.species ?? 'oak') !== 'spruce') {   // a spruce has no blossom to shed
+      for (const q of L.petals) {
+        const yy = ((q[1] + t * 0.035 * q[4]) % 1) * 470 + 40, xx = 30 + q[0] * 330 + Math.sin(t * 0.8 + q[3]) * 14;
+        c.save(); c.translate(xx, yy); c.rotate(q[3] + t * q[4]);
+        c.fillStyle = 'rgba(244,170,186,' + 0.85 * clamp((bloom - 0.5) * 2) + ')'; c.beginPath(); c.ellipse(0, 0, q[2], q[2] * 0.55, 0, 0, TAU); c.fill(); c.restore();
+      }
+    }
+  }
+  renderVals() {
+    if (!this._ref) this._ref = (el) => { this.cv = el; if (el) this.frame(); };
+    if (!this._tap) this._tap = (e) => {
+      const cv = this.cv, onSwap = this.props.onSwap;
+      if (!cv || !onSwap || !this._hits) return;
+      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * 390 / r.width, y = (e.clientY - r.top) * 560 / r.height;
+      let best = null;
+      for (const h of this._hits) { const d = Math.hypot(x - h[0], y - h[1]); if (d < h[2] && (!best || d < best[0])) best = [d, h[3]]; }
+      if (best) onSwap(best[1]);
+    };
+    return { canvasRef: this._ref, onTap: this._tap };
+  }
+}
+
+// ---- App 外殼：場景貼齊畫面下緣、寬度填滿；畫面比場景高的時候，上面用天空最上緣的顏色接上去 ----
+(function () {
+  const cv = document.getElementById('cv'), ext = document.getElementById('ext'), xc = ext.getContext('2d');
+  const tmp = document.createElement('canvas'); tmp.width = 4; tmp.height = 1; const tc = tmp.getContext('2d');
+  const init = Object.assign({ words: 0, total: 14000, played: 0, marks: true, fps: 30 }, window.WT_INIT || {});
+  const comp = new Component(init); comp.cv = cv; comp._still = false;
+  // sideAt：橫的畫面排好的時間；左右的模糊背景等樹畫好後只畫一次（每格重畫會跟著星星、葉子一直閃，使用者 2026-12-05）。
+  let paused = false, last = 0, extH = 0, side = false, sideAt = 0, sideDrawn = false;
+  function layout() {
+    const w = window.innerWidth, h = window.innerHeight, sh = w * 560 / 390;
+    // 全螢幕欣賞、橫的畫面（iPad 橫放）：整棵樹照比例放在中間，不裁；左右用同一張畫面放大、模糊後鋪滿（使用者 2026-12-05）。
+    side = !!init.cover && h < sh;
+    ext.style.filter = side ? 'blur(28px) saturate(1.1)' : '';
+    ext.style.transform = side ? 'scale(1.15)' : '';
+    ext.style.transition = side ? 'opacity 0.8s ease-out' : '';
+    if (side) { sideAt = performance.now(); sideDrawn = false; ext.style.opacity = '0'; } else { ext.style.opacity = ''; }
+    if (side) {
+      const cw = h * 390 / 560;
+      cv.style.height = h + 'px'; cv.style.width = cw + 'px'; cv.style.left = ((w - cw) / 2) + 'px';
+      extH = h; ext.style.height = h + 'px'; ext.style.display = 'block';
+      ext.width = 64; ext.height = Math.max(8, Math.round(64 * h / w));
+      return;
+    }
+    // 全螢幕欣賞（cover）：畫面比場景高時，場景放大到填滿高度、左右裁掉，不在上面接顏色（下雨、陰天的雲會被切成一條）
+    if (init.cover && h > sh) {
+      const cw = h * 390 / 560;
+      cv.style.height = h + 'px'; cv.style.width = cw + 'px'; cv.style.left = ((w - cw) / 2) + 'px';
+      extH = 0; ext.style.display = 'none'; return;
+    }
+    cv.style.width = '100%'; cv.style.left = '0';
+    cv.style.height = sh + 'px';
+    extH = Math.max(0, h - sh);
+    ext.style.height = (extH + 1) + 'px'; ext.style.display = extH > 0.5 ? 'block' : 'none';
+    ext.width = 64; ext.height = Math.max(8, Math.round(64 * (extH + 1) / w));
+  }
+  function extend() {
+    if (extH <= 0.5) return;
+    if (side) {
+      // 整張場景縮成寬度填滿、貼齊下緣（地面在下面），CSS 再模糊。只畫一次，畫好淡入。
+      if (sideDrawn || performance.now() - sideAt < 1200) return;
+      sideDrawn = true;
+      const dh = ext.width * 1120 / 780;
+      requestAnimationFrame(() => { ext.style.opacity = '1'; });
+      xc.globalAlpha = 1; xc.drawImage(cv, 0, 0, 780, 1120, 0, ext.height - dh, ext.width, dh);
+      return;
+    }
+    // 天空最上緣那一排縮成 4 點再拉開：顏色接得上，星星不會被拉成直線
+    tc.clearRect(0, 0, 4, 1); tc.drawImage(cv, 0, 0, 780, 6, 0, 0, 4, 1);
+    xc.imageSmoothingEnabled = true; xc.globalAlpha = 1; xc.imageSmoothingQuality = 'high'; xc.drawImage(tmp, 0, 0, 4, 1, -ext.width / 8, 0, ext.width * 1.25, ext.height);
+    // 接縫上面再疊一小段倒過來的天空，往上淡掉，雲和極光不會被一刀切斷
+    const band = Math.min(ext.height, Math.round(64 * 44 / 390));
+    for (let i = 0; i < band; i++) { xc.globalAlpha = Math.pow(1 - i / band, 1.6); xc.drawImage(cv, 0, i * 780 / 64, 780, 780 / 64, 0, ext.height - 1 - i, ext.width, 1); }
+    xc.globalAlpha = 1;
+  }
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (paused) return;
+    const gap = 1000 / (comp.props.fps || 30);
+    if (ts - last < gap - 4) return;
+    last = ts; comp.frame(); extend();
+  }
+  window.WT = {
+    // 換了樹（橫桿拉季節）：停下來 0.4 秒後左右背景再畫一次。
+    set(p) { Object.assign(comp.props, p); if (side) { sideDrawn = false; sideAt = performance.now() - 800; } },
+    jump(p) { Object.assign(comp.props, p); comp._shown = undefined; if (side) { sideDrawn = false; sideAt = performance.now() - 800; } },   // 不播長大的過程，直接到位
+    pause() { paused = true; }, resume() { paused = false; }
+  };
+  window.addEventListener('resize', layout); layout(); requestAnimationFrame(loop);
+  window.addEventListener('message', (e) => { if (e.data && e.data.wt) window.WT.set(e.data.wt); });
+})();
+</script>
+</body>
+</html>

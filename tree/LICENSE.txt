@@ -1,0 +1,18 @@
+單字樹（yushanlabs.github.io/tree/）使用規範
+
+© 2026 Yushan Labs。保留所有權利。
+
+這個資料夾裡的插圖、程式與文字，都是「記憶曲線單字」App 的一部分，只供在本頁瀏覽。
+
+可以：
+- 分享本頁的連結。
+
+未經 Yushan Labs 書面同意，請勿：
+- 下載、轉載、修改或再散布這裡的插圖、程式或文字；
+- 用於商業用途；
+- 用於訓練 AI 模型，或放進任何訓練資料集。
+
+All rights reserved. The illustrations, code and text in this folder are part of the app
+"記憶曲線單字" and are provided for viewing on this page only. You may share a link to this page.
+Without written permission from Yushan Labs, do not download, copy, modify or redistribute them,
+use them commercially, or use them to train AI models or include them in any training dataset.
