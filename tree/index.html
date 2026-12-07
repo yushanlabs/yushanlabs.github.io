@@ -29,9 +29,9 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; }
-.wrap { max-width: 1040px; margin: 0 auto; padding-block: 44px 64px;
+.wrap { max-width: 560px; margin: 0 auto; padding-block: 32px 56px;
   padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px));
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: start; }
+  display: flex; flex-direction: column; align-items: center; gap: 28px; }
 .story { display: flex; flex-direction: column; gap: 26px; min-width: 0; padding-top: 20px; }
 .eyebrow { font-size: 13px; letter-spacing: .12em; color: var(--gold); font-weight: 700; }
 h1 { font-family: var(--display); font-weight: 900; font-size: clamp(36px, 5.4vw, 56px); line-height: 1.22; margin: 0; text-wrap: balance; }
@@ -46,7 +46,7 @@ h2 { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0; 
 .facts span b { font-family: var(--display); font-size: 24px; color: var(--ink); margin-right: 4px; font-variant-numeric: tabular-nums; }
 section.block { display: flex; flex-direction: column; gap: 14px; }
 
-.stage { display: flex; flex-direction: column; align-items: center; gap: 14px; justify-self: center; position: sticky; top: 24px; }
+.stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .fit { width: 390px; height: 844px; position: relative; }
 .phone { width: 390px; height: 844px; position: absolute; left: 0; top: 0; transform-origin: top left;
   border-radius: 54px; overflow: hidden; background: #f7f2eb url(app/wt_background.jpg) center bottom / cover;
@@ -88,62 +88,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .terms { border-top: 1px solid var(--line); padding-top: 16px; }
 .terms p { margin: 0 0 6px; font-size: 13px; line-height: 1.8; color: var(--muted); }
 
-@media (max-width: 860px) {
-  .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-block: 28px 48px; }
-  .story { display: contents; }
-  .head { order: 1; display: flex; flex-direction: column; gap: 18px; }
-  .stage { order: 2; position: static; }
-  .rest { order: 3; display: flex; flex-direction: column; gap: 26px; }
+.below { width: 100%; max-width: 432px; display: flex; flex-direction: column; gap: 22px; }
+@media (max-width: 480px) {
   .app { grid-template-columns: 56px minmax(0, 1fr); }
   .app img { width: 56px; height: 56px; }
   .app .get { grid-column: 1 / -1; text-align: center; }
 }
-@media (min-width: 861px) { .head, .rest { display: flex; flex-direction: column; gap: 26px; } }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="story">
-    <div class="head">
-      <div class="eyebrow">記憶曲線單字・單字樹</div>
-      <h1>這不是影片，<br>是一棵會長大的樹</h1>
-      <p class="lead">背一個字，長一片葉子。手機裡的畫面是 App 真正在跑的程式：樹的每一格都是現畫的，春夏秋冬、白天晚上都會變，小動物還會動。拖橫桿可以自己看它長大。</p>
-    </div>
-    <div class="rest">
-      <section class="block">
-        <h2>誰做了什麼</h2>
-        <div class="rows">
-          <div class="row"><b>我</b><p>決定要什麼樣的樹：繪本水彩的畫風、樹要一階一階真的長大、地上要有會動的小動物和花。每一張圖畫好都看過、挑過。</p></div>
-          <div class="row"><b class="c">Claude</b><p>寫每一張圖的咒語、寫工具把圖去背，再寫程式：照記住的字數換樹的階段，照學習天數換季節、天氣和日夜，安排小動物什麼時候出現。</p></div>
-          <div class="row"><b>Grok</b><p>照咒語畫水彩：同一棵樹從發芽到開花的每個階段和它的秋天、冬天版本，還有天空、小動物和一整片花草。</p></div>
-        </div>
-      </section>
-      <section class="block">
-        <h2>怎麼做到的</h2>
-        <div class="rows">
-          <div class="row"><b>畫風固定</b><p>AI 畫圖最怕每一張都不一樣。每一張咒語的開頭，都是同一段畫風描述。</p></div>
-          <div class="row"><b>同一棵樹</b><p>古樹先定稿，之後畫小樹、畫秋天冬天，每一張都附上它當參考。</p></div>
-          <div class="row"><b>十個階段</b><p>原本想每 50 個字畫一張，要 280 張，太多了。改成十個階段，中間由程式讓樹慢慢長大。</p></div>
-          <div class="row"><b>筆記交班</b><p>Claude 每次對話都會忘記之前的事，所以每個決定都寫進筆記，下一次先讀筆記再接著做。</p></div>
-        </div>
-        <div class="facts">
-          <span><b>100+</b>張水彩</span>
-          <span><b>10</b>個成長階段</span>
-          <span><b>4</b>個季節</span>
-        </div>
-      </section>
-      <a class="app" href="https://apps.apple.com/tw/app/id6821861109" target="_blank" rel="noopener">
-        <img src="icon-192.png" alt="">
-        <span><b>記憶曲線單字</b><p>英檢、學測、多益、托福、GRE 的單字，照記憶曲線安排複習。這棵樹就長在裡面。</p></span>
-        <span class="get">在 App Store 看看</span>
-      </a>
-      <footer class="terms">
-        <p>© 2026 Yushan Labs。本頁的插圖、程式與文字保留所有權利。</p>
-        <p>歡迎分享本頁連結。未經同意，請勿下載、轉載、修改或用於商業用途，也請勿用於訓練 AI 模型。</p>
-      </footer>
-    </div>
-  </div>
-
   <section class="stage" aria-label="App 裡的單字樹，自動播放成長過程">
     <div class="fit" id="fit">
       <div class="phone" id="phone">
@@ -174,8 +128,18 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
       <button type="button" id="play">暫停</button>
       <button type="button" id="replay">從種子重播</button>
     </div>
-    <p class="note">字數、天數是示範用的。第一次打開要載入圖片，樹會晚幾秒出現。</p>
   </section>
+  <div class="below">
+    <a class="app" href="https://apps.apple.com/tw/app/id6821861109" target="_blank" rel="noopener">
+        <img src="icon-192.png" alt="">
+        <span><b>記憶曲線單字</b><p>英檢、學測、多益、托福、GRE 的單字，照記憶曲線安排複習。這棵樹就長在裡面。</p></span>
+        <span class="get">在 App Store 看看</span>
+      </a>
+    <footer class="terms">
+        <p>© 2026 Yushan Labs。本頁的插圖、程式與文字保留所有權利。</p>
+        <p>歡迎分享本頁連結。未經同意，請勿下載、轉載、修改或用於商業用途，也請勿用於訓練 AI 模型。</p>
+      </footer>
+  </div>
 </main>
 
 <script>
