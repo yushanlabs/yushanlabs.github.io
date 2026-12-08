@@ -93,3 +93,6 @@ footer .inner { max-width: 760px; margin: 0 auto; padding: 20px 16px 36px; displ
 footer a { color: var(--muted); }
 
 .mail { font-weight: 600; word-break: break-all; }
+.app-row .links { align-items: center; }
+.app-row .links a.dl { background: var(--accent); color: #fff; text-decoration: none; padding: 5px 12px; border-radius: 999px; font-weight: 600; }
+.app-row .links a.dl:hover { opacity: .9; }
